@@ -149,6 +149,12 @@ export class Marken extends DurableObject {
 
     // ---- Styrelsen ----
     if (!board) return json({ error: 'board' }, 403);
+    if (path === 'award') {
+      const to = parseInt(body.to, 10);
+      if (!okId(body.badge) || !Number.isInteger(to) || !this.q('select id from members where id=?', to)[0]) return json({ error: 'fält' }, 400);
+      this.sql.exec("insert into nominations(member_id,to_member,badge,why,at,status,decided_at) values(?,?,?,?,?,'ok',?)", me.id, to, body.badge, txt(body.why, 200), now, now);
+      return json({ ok: true });
+    }
     if (path === 'auto') {
       const on = !!body.on;
       let n = 0;

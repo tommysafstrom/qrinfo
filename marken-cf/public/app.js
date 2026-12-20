@@ -109,6 +109,7 @@ midnatt|Midnattsmackan|MIDNATT|Sömn|r|moon|night|Smög upp och åt något mitt 
 tacket|Täckestjuven|TÄCKET|Sömn|f|pillow|cobalt|Vaknade utan täcke för att någon annan tagit det.
 snark|Snarkkonserten|SNARK|Sömn|p|zzz|slate|Snarkade så högt att någon flyttade till soffan.
 femtiden|Klockan fem|05:00|Sömn|o|sun|tang|Vaknade klockan fem och kunde inte somna om.
+gulligsovare|Gullig sovare|GULLIG|Sömn|o|sleepy|pink|Somnade och såg så gullig ut att någon bara måste titta.
 fickpark|Fickparkeraren|FICKPARK|Segrar|s|car|green|Fickparkerade på första försöket.
 locket|Locköppnaren|LOCKET|Segrar|r|jar|amber|Öppnade en burk som ingen annan fick upp.
 inkorg|Inkorg noll|INKORG 0|Segrar|f|mail|sky|Tömde hela mejlinkorgen.
@@ -304,6 +305,7 @@ const IC={
  ufo:(a,b)=>`<path d="M42 54l-8 18h32l-8-18z" fill="${b}" opacity=".35"/><ellipse cx="50" cy="46" rx="31" ry="9" fill="${a}"/><path d="M36 43a14 14 0 0 1 28 0z" fill="${b}"/><circle cx="34" cy="47" r="2.5" fill="#fff"/><circle cx="50" cy="49" r="2.5" fill="#fff"/><circle cx="66" cy="47" r="2.5" fill="#fff"/>`,
  eye:(a,b)=>`<path d="M14 46q36-32 72 0q-36 32-72 0z" fill="#fff" stroke="${a}" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="46" r="12" fill="${a}"/><circle cx="50" cy="46" r="5.5" fill="#1f2937"/><circle cx="54" cy="42" r="2.5" fill="#fff"/>`,
  snail:(a,b)=>`<path d="M16 66q2-6 10-6h46q8 0 10 6z" fill="${b}"/><path d="M24 62q-6-12 0-18" stroke="${b}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M22 44l-5-10M26 44l3-10" stroke="${b}" stroke-width="2.5" stroke-linecap="round"/><circle cx="54" cy="42" r="18" fill="${a}"/><path d="M54 42m-3 0a3 3 0 1 1 6 0a7 7 0 1 1-13 0a11 11 0 1 1 21 0" stroke="#fff" stroke-width="3" fill="none" opacity=".75" stroke-linecap="round"/>`,
+ sleepy:(a,b)=>`<circle cx="46" cy="50" r="23" fill="#ffe0c2"/><path d="M24 44q0-24 24-24 18 0 22 14z" fill="${b}"/><circle cx="72" cy="36" r="5" fill="#fff"/><path d="M33 50q5 4 10 0M51 50q5 4 10 0" stroke="#1f2937" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="33" cy="58" r="4.5" fill="${a}" opacity=".75"/><circle cx="61" cy="58" r="4.5" fill="${a}" opacity=".75"/><path d="M42 63q5 3 10 0" stroke="#1f2937" stroke-width="2.5" fill="none" stroke-linecap="round"/><text x="74" y="64" font-size="15" font-weight="700" font-family="Fredoka,sans-serif" fill="${b}">z</text><text x="82" y="54" font-size="10" font-weight="700" font-family="Fredoka,sans-serif" fill="${b}">z</text>`,
  banner:(a,b)=>`<path d="M32 16v60" stroke="${b}" stroke-width="4.5" stroke-linecap="round"/><path d="M34 19h38l-8 12 8 12H34z" fill="${a}"/><circle cx="32" cy="15" r="3.5" fill="${b}"/>`
 };
 let U=0;
@@ -449,6 +451,7 @@ function renderBoard(){
   if(ct&&mem(+ct))to.value=ct;
   prevN();renderSuggest();
   $('admin').hidden=!isBoard;
+  $('nAward').hidden=!isBoard;
   if(isBoard)$('members').innerHTML=S.members.map(m=>`<div class="item">${av(m.id)}<div><b>${esc(m.name)}</b>${m.nick?` «${esc(m.nick)}»`:''}${m.board?' <span class="st y">Styrelsen</span>':''}<p>${(S.earned.filter(e=>e.m===m.id).length)} pinnar tagna</p></div><div class="acts"><button class="no" data-link="${m.id}">Ny länk</button>${m.photo?`<button class="no" data-prm="${m.id}">Ta bort bild</button>`:''}${m.id===uid?'':`<button class="no" data-rm="${m.id}">Ta bort</button>`}</div></div>`).join('');
 }
 function prevP(){
@@ -609,6 +612,12 @@ $('photoIn').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   let d;try{d=await shrink(f)}catch(err){toast('Kunde inte läsa bilden. Prova en annan.');return}
   await act('photo',{data:d},'Profilbilden är sparad!')});
 $('photoRm').addEventListener('click',e=>{if(confirm2('Ta bort din profilbild?',e.currentTarget))act('photo/remove',{},'Bilden är borttagen.')});
+$('nAward').addEventListener('click',async()=>{
+  if(!$('nTo').value){toast('Välj vem som ska få pinnen.');return}
+  const b=byId($('nB').value),m=mem(+$('nTo').value);
+  const r=await act('award',{badge:$('nB').value,to:+$('nTo').value,why:$('nW').value.trim()});
+  if(r){toast((m?.name||'Personen')+' har fått '+(b?.n||'pinnen')+'!');if(b)confetti(b.c);$('nW').value='';$('nTo').value='';renderSuggest()}
+});
 $('autoSw').addEventListener('click',async e=>{
   const on=!S.auto,btn=e.currentTarget;
   const np=S.nominations.filter(x=>x.status==='pending').length;
