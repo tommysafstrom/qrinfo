@@ -5,7 +5,7 @@
 import { DurableObject } from 'cloudflare:workers';
 
 const COOKIE = 'mk';
-const SHAPES = ['round', 'shield', 'pin', 'flag', 'rosette'];
+const SHAPES = ['round', 'shield', 'pin', 'flag', 'rosette', 'blob'];
 const NA = ['Järn','Stål','Åsk','Storm','Granit','Turbo','Dunder','Blixt','Kaos','Titan','Viking','Ninja','Bärsärk','Frost','Lava','Raket','Krom','Mega','Strump','Skägg','Kaffe','Snooze','Lego','Mjölk','Pyjamas','Banan','Gylf','Smör','Kudd','Toarulls'];
 const NB = ['vargen','björnen','örnen','hammaren','draken','tjuren','kobran','kraken','tigern','orkanen','krossaren','vikingen','älgen','hajen','lejonet','gorillan','falken','bävern','mästaren','monstret'];
 

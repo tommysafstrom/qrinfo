@@ -152,8 +152,25 @@ svartbacke|Svarta backen|SVART|Alpint|p|mountain|volt|Tog sig ner för en svart 
 liftsnack|Liftsnacket|LIFTSNACK|Alpint|o|speech|teal|Pratade med en främling hela vägen upp i stolliften.
 pjaxkamp|Pjäxkampen|PJÄXKAMP|Alpint|r|skiboot|red|Kämpade i mer än fem minuter för att få på pjäxorna.
 liftkort|Liftkortet|LIFTKORT|Alpint|s|key|gold|Kom fram till spärren och hade glömt liftkortet.
+anka|Gummiankan|ANKA|Udda|b|duck|sunny|Förklarade ett problem högt för en gummianka, eller en krukväxt, och löste det.
+ufo|UFO-spanaren|UFO|Udda|p|ufo|night|Såg något på himlen som du inte kan förklara. Troligen en drönare.
+dejavu|Déjà vu|DÉJÀ VU|Udda|b|eye|purple|Fick en déjà vu. Fick en déjà vu.
+snigel|Snigelräddaren|SNIGEL|Udda|o|snail|lime|Flyttade en snigel från gångvägen till gräset.
+ansikte|Ansiktet i saken|ANSIKTE|Udda|r|eye|amber|Såg ett ansikte i ett eluttag, en potatis eller ett moln.
+ormask|Örmasken|ÖRMASK|Udda|b|note|pink|Hade samma låtsnutt i huvudet en hel dag.
+sjalvsamtal|Självsamtalet|HMM|Udda|f|speech|teal|Svarade högt på din egen fråga.
+spegelhej|Spegelhejet|HEJ JAG|Udda|r|glasses|sky|Hälsade på dig själv i en spegel eller ett skyltfönster.
+boksniff|Boksniffaren|BOKSNIFF|Udda|s|book|brown|Luktade länge och njutande på en ny bok.
+springor|Springhopparen|SPRINGOR|Udda|f|shoe|slate|Gick en hel sträcka utan att kliva på en enda springa.
+vaxtsnack|Växtpeppen|VÄXTSNACK|Udda|o|sprout|mint|Pratade uppmuntrande med en krukväxt.
+namngivare|Namngivaren|NAMNGIVARE|Udda|b|robot|plum|Gav ett namn åt en sak, till exempel bilen eller dammsugaren.
+ordord|Ord ord ord|ORD ORD|Udda|r|speech|volt|Upprepade ett ord tills det slutade låta som ett ord.
+felbil|Fel bil|FEL BIL|Udda|s|car|red|Försökte öppna en främlings bil som såg ut som din.
+drommen|Dubbelvaknaren|DRÖMMEN|Udda|b|moon|night|Drömde att du gick upp, och vaknade sedan på riktigt.
+fickfynd|Fickfyndet|FICKFYND|Udda|o|coin|gold|Hittade pengar i fickan på en gammal jacka.
+duvan|Duvdansen|DUVAN|Udda|r|bird|slate|Gick åt samma håll som en duva i flera meter.
 `;
-const SHC={r:'round',s:'shield',p:'pin',f:'flag',o:'rosette'};
+const SHC={r:'round',s:'shield',p:'pin',f:'flag',o:'rosette',b:'blob'};
 const BASE=RAW.trim().split('\n').map(l=>{const [id,n,s,k,sh,i,p,d]=l.split('|');return {id,n,s,k,sh:SHC[sh],i,c:P[p]||P.blue,d}});
 const CATS=[...new Set(BASE.map(b=>b.k))];
 const SEATS=[
@@ -183,6 +200,7 @@ const SH={
  shield:'M50 3L92 15v31c0 27-18 42-42 51C26 88 8 73 8 46V15z',
  pin:'M50 2L93 27v46L50 98 7 73V27z',
  flag:'M16 10h68a12 12 0 0 1 12 12v56a12 12 0 0 1-12 12H16A12 12 0 0 1 4 78V22a12 12 0 0 1 12-12z',
+ blob:'M47 3c11-2 18 6 28 6s19 9 19 20-3 15 2 25-5 22-17 28-17 14-30 13-17-9-27-11S5 72 5 60s-6-19-1-31S14 10 25 8 37 5 47 3z',
  rosette:star(50,50,49,43,18)
 };
 const ring=(n,r,f)=>{let s='';for(let i=0;i<n;i++){const t=i*2*Math.PI/n;s+=f(50+r*Math.cos(t),46+r*Math.sin(t),t)}return s};
@@ -282,6 +300,10 @@ const IC={
  goggles:(a,b)=>`<path d="M16 45h68" stroke="${b}" stroke-width="7" stroke-linecap="round"/><path d="M24 32h52a6 6 0 0 1 6 6v12a10 10 0 0 1-10 10H62l-6-8h-12l-6 8H28a10 10 0 0 1-10-10V38a6 6 0 0 1 6-6z" fill="${a}"/><path d="M30 40q20-6 40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/>`,
  skiboot:(a,b)=>`<path d="M34 18h22l4 24 14 10v12H30V44z" fill="${a}"/><path d="M34 28h22M34 36h24" stroke="${b}" stroke-width="3"/><rect x="26" y="64" width="54" height="7" rx="3" fill="${b}"/>`,
  skis:(a,b)=>`<path d="M26 72L66 20" stroke="${a}" stroke-width="7" stroke-linecap="round"/><path d="M74 72L34 20" stroke="${b}" stroke-width="7" stroke-linecap="round"/><path d="M64 22q3-6 8-4M36 22q-3-6-8-4" stroke-width="5" fill="none" stroke-linecap="round" stroke="${a}"/>`,
+ duck:(a,b)=>`<ellipse cx="46" cy="56" rx="25" ry="14" fill="${a}"/><circle cx="60" cy="33" r="12" fill="${a}"/><path d="M70 33l13 3-13 5z" fill="#f97316"/><circle cx="63" cy="30" r="2.5" fill="#1f2937"/><path d="M30 52q10 8 22 0" stroke="${b}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+ ufo:(a,b)=>`<path d="M42 54l-8 18h32l-8-18z" fill="${b}" opacity=".35"/><ellipse cx="50" cy="46" rx="31" ry="9" fill="${a}"/><path d="M36 43a14 14 0 0 1 28 0z" fill="${b}"/><circle cx="34" cy="47" r="2.5" fill="#fff"/><circle cx="50" cy="49" r="2.5" fill="#fff"/><circle cx="66" cy="47" r="2.5" fill="#fff"/>`,
+ eye:(a,b)=>`<path d="M14 46q36-32 72 0q-36 32-72 0z" fill="#fff" stroke="${a}" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="46" r="12" fill="${a}"/><circle cx="50" cy="46" r="5.5" fill="#1f2937"/><circle cx="54" cy="42" r="2.5" fill="#fff"/>`,
+ snail:(a,b)=>`<path d="M16 66q2-6 10-6h46q8 0 10 6z" fill="${b}"/><path d="M24 62q-6-12 0-18" stroke="${b}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M22 44l-5-10M26 44l3-10" stroke="${b}" stroke-width="2.5" stroke-linecap="round"/><circle cx="54" cy="42" r="18" fill="${a}"/><path d="M54 42m-3 0a3 3 0 1 1 6 0a7 7 0 1 1-13 0a11 11 0 1 1 21 0" stroke="#fff" stroke-width="3" fill="none" opacity=".75" stroke-linecap="round"/>`,
  banner:(a,b)=>`<path d="M32 16v60" stroke="${b}" stroke-width="4.5" stroke-linecap="round"/><path d="M34 19h38l-8 12 8 12H34z" fill="${a}"/><circle cx="32" cy="15" r="3.5" fill="${b}"/>`
 };
 let U=0;
