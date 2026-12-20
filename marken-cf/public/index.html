@@ -56,7 +56,7 @@ img.big,img.av{border-radius:50%}
     <div>
       <div id="hello" style="font-weight:800;font-size:18px;margin-bottom:6px"></div>
       <h1>Pinne-pinne-pinne</h1>
-      <p>Märken för livets små ögonblick. Ta dem själv, nominera andra eller föreslå nya till styrelsen.</p>
+      <p>Pinnar för livets små ögonblick. Ta dem själv, nominera andra eller föreslå nya till styrelsen.</p>
       <div class="rank"><b id="rCount">0</b><div><span>Din titel</span><strong id="rTitle">Nybörjare</strong></div></div>
       <div class="mephoto"><span id="myAv"></span><div><b>Din profilbild</b><div class="pbtns"><label class="pbtn">Välj bild<input type="file" id="photoIn" accept="image/*" hidden></label><button type="button" class="pbtn" id="photoRm" hidden>Ta bort</button></div></div></div>
       <div class="nick"><label for="nick">Ditt smeknamn</label><div><input id="nick" maxlength="24" placeholder="Hitta på ett"><button type="button" id="roll" >Slumpa</button></div></div>
@@ -80,8 +80,8 @@ section[hidden]{display:none}
 .sh p{margin:6px 0 0;color:var(--soft)}
 </style>
 <nav><div class="wrap">
-  <a href="#alla" data-t="alla">Alla märken</a>
-  <a href="#mina" data-t="mina">Mitt märkesband</a>
+  <a href="#alla" data-t="alla">Alla pinnar</a>
+  <a href="#mina" data-t="mina">Mitt pinnband</a>
   <a href="#topp" data-t="topp">Topplista</a>
   <a href="#ganget" data-t="ganget">Gänget</a>
   <a href="#styrelsen" data-t="styrelsen">Styrelsen <i id="inboxN"></i></a>
@@ -106,8 +106,8 @@ input,select,textarea{font:inherit;font-size:16px;border:2px solid var(--line);b
 </style>
 <main>
 <section id="alla" class="wrap">
-  <div class="sh"><div><h2>Alla märken</h2><p><b id="cnt"></b>. Tryck på ett märke för att ta det eller nominera någon.</p></div>
-  <input id="q" type="search" placeholder="Sök märke" aria-label="Sök märke"></div>
+  <div class="sh"><div><h2>Alla pinnar</h2><p><b id="cnt"></b>. Tryck på en pinne för att ta den eller nominera någon.</p></div>
+  <input id="q" type="search" placeholder="Sök pinne" aria-label="Sök pinne"></div>
   <div class="chips" id="chips"></div>
   <div class="grid" id="grid"></div>
 </section>
@@ -122,7 +122,7 @@ input,select,textarea{font:inherit;font-size:16px;border:2px solid var(--line);b
 .empty{color:#e6f3f7;text-align:center;padding:30px 10px;font-size:18px}
 </style>
 <section id="mina" class="wrap" hidden>
-  <div class="sh"><div><h2>Mitt märkesband</h2><p id="minaTxt">Här syns märkena du har tagit.</p></div></div>
+  <div class="sh"><div><h2>Mitt pinnband</h2><p id="minaTxt">Här syns pinnarna du har tagit.</p></div></div>
   <div class="band"><div class="grid" id="band"></div></div>
 </section>
 
@@ -138,7 +138,7 @@ input,select,textarea{font:inherit;font-size:16px;border:2px solid var(--line);b
 .me{outline:3px solid var(--sun)}
 </style>
 <section id="topp" class="wrap" hidden>
-  <div class="sh"><div><h2>Topplista</h2><p>Alla i gänget, flest märken först.</p></div></div>
+  <div class="sh"><div><h2>Topplista</h2><p>Alla i gänget, flest pinnar först.</p></div></div>
   <div class="list" id="list"></div>
 </section>
 
@@ -210,7 +210,7 @@ h3.ttl{font-size:26px;margin-bottom:12px}
 .pb .bd{width:100%}
 </style>
 <section id="ganget" class="wrap" hidden>
-  <div class="sh"><div><h2>Gänget</h2><p>Alla som är med. Tryck på någon för att se deras märken.</p></div></div>
+  <div class="sh"><div><h2>Gänget</h2><p>Alla som är med. Tryck på någon för att se deras pinnar.</p></div></div>
   <div class="people" id="people"></div>
 </section>
 <section id="person" class="wrap" hidden>
@@ -225,7 +225,7 @@ h3.ttl{font-size:26px;margin-bottom:12px}
 <section id="styrelsen" class="wrap" hidden>
   <div class="board">
     <h2>Pin Advisory Board</h2>
-    <p class="sub">Styrelsen granskar förslag på nya märken och nomineringar. Den består av en ledamot som har alla tolv poster.</p>
+    <p class="sub">Styrelsen granskar förslag på nya pinnar och nomineringar. Den består av en ledamot som har alla tolv poster.</p>
     <div class="stats"><div><b>12</b>poster</div><div><b>1</b>ledamot</div><div><b>100 %</b>närvaro</div><div><b>Alltid</b>beslutsför</div></div>
     <div class="seats" id="seats"></div>
   </div>
@@ -251,9 +251,9 @@ h3.ttl{font-size:26px;margin-bottom:12px}
 
   <div class="cols">
     <form class="form" id="pForm">
-      <h3>Föreslå ett nytt märke</h3>
-      <div class="prev"><div id="pPrev"></div><p>Så här ser märket ut. Styrelsen beslutar om det ska bli ett riktigt märke.</p></div>
-      <label>Märkets namn<input id="pN" maxlength="32" placeholder="Till exempel Kaffekopparnas kung" required></label>
+      <h3>Föreslå en ny pinne</h3>
+      <div class="prev"><div id="pPrev"></div><p>Så här ser pinnen ut. Styrelsen beslutar om den ska bli en riktig pinne.</p></div>
+      <label>Pinnens namn<input id="pN" maxlength="32" placeholder="Till exempel Kaffekopparnas kung" required></label>
       <div class="two">
         <label>Text på bandet<input id="pS" maxlength="10" placeholder="KAFFE" required></label>
         <label>Kategori<select id="pK"></select></label>
@@ -267,8 +267,8 @@ h3.ttl{font-size:26px;margin-bottom:12px}
 
     <form class="form" id="nForm">
       <h3>Nominera någon</h3>
-      <div class="prev"><div id="nPrev"></div><p id="nPrevTxt">Välj ett märke och en person. Styrelsen beslutar.</p></div>
-      <label>Märke<select id="nB"></select></label>
+      <div class="prev"><div id="nPrev"></div><p id="nPrevTxt">Välj en pinne och en person. Styrelsen beslutar.</p></div>
+      <label>Pinne<select id="nB"></select></label>
       <label>Vem?<select id="nTo"></select></label>
       <label>Motivering<textarea id="nW" rows="3" maxlength="200" placeholder="Jag såg med egna ögon hur …"></textarea></label>
       <button class="go" id="nGo">Skicka nomineringen</button>
@@ -309,11 +309,11 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 18px 40px}
   <blockquote id="dDesc"></blockquote>
   <p class="by" id="dBy" hidden></p>
   <div class="btns"><button class="take" id="dTake">Det har hänt mig!</button><button class="alt" id="dNom">Nominera någon</button></div>
-  <button class="undo" id="dUndo" hidden>Lämna tillbaka märket</button>
+  <button class="undo" id="dUndo" hidden>Lämna tillbaka pinnen</button>
 </div></div>
 <canvas id="fx"></canvas>
 <div class="toast" id="toast" hidden></div>
-<footer>Märken tas på heder och samvete. Styrelsens beslut kan inte överklagas.<br><button id="logout">Logga ut på den här enheten</button></footer>
+<footer>Pinnar tas på heder och samvete. Styrelsens beslut kan inte överklagas.<br><button id="logout">Logga ut på den här enheten</button></footer>
 <div id="gate" hidden><div><h1>Pinne-pinne-pinne</h1><p>Du behöver din personliga länk för att komma in. Öppna länken du fått av Tommy.</p></div></div>
 
 <script src="app.js"></script>
