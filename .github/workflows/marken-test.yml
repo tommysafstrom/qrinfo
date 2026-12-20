@@ -1,0 +1,23 @@
+name: Marken test (ofarlig)
+
+# Körs bara när grenen marken-test pushas. Rör inte main eller den vanliga deployen.
+on:
+  push:
+    branches: [marken-test]
+
+jobs:
+  ping:
+    runs-on: [self-hosted, pi]
+    timeout-minutes: 5
+    steps:
+      - name: Skriv en testfil på den publika sajten
+        run: |
+          D=/home/claudeuser/qrinfo/dist-production
+          test -d "$D"
+          {
+            date -u +"marken-test ok %Y-%m-%dT%H:%M:%SZ"
+            echo "node: $(node -v 2>&1)"
+            echo "pm2: $(pm2 -v 2>/dev/null | tail -1)"
+            echo "postgres: $(command -v psql >/dev/null && echo finns || echo saknas)"
+          } > "$D/marken-test.txt"
+          cat "$D/marken-test.txt"
