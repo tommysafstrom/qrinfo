@@ -225,6 +225,22 @@ h3.ttl{font-size:26px;margin-bottom:12px}
 </section>
 
 <section id="styrelsen" class="wrap" hidden>
+  <style>
+  .auto{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border-radius:22px;padding:16px 18px;box-shadow:0 2px 0 var(--line);margin-bottom:22px}
+  .auto.on{background:#16a34a;color:#fff}
+  .auto b{font-family:Fredoka;font-size:20px;font-weight:600;display:block}
+  .auto p{margin:2px 0 0;font-size:14px;opacity:.85;max-width:44ch}
+  .sw2{border:0;border-radius:999px;width:84px;height:46px;background:var(--line);position:relative;flex:none;font-weight:800;font-size:13px;padding:0 12px;text-align:right}
+  .sw2::after{content:"";position:absolute;top:5px;left:5px;width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:left .2s}
+  .sw2[aria-checked=true]{background:#0f5132;color:#fff;text-align:left}.sw2[aria-checked=true]::after{left:43px}
+  .autobanner{background:#16a34a;color:#fff;border-radius:16px;padding:10px 16px;font-weight:800;margin-bottom:18px}
+  .autobanner[hidden],.auto[hidden]{display:none}
+  </style>
+  <div class="auto" id="autoBox" hidden>
+    <div><b id="autoT">Autobeviljning</b><p id="autoP"></p></div>
+    <button class="sw2" id="autoSw" role="switch" aria-checked="false" aria-labelledby="autoT">AV</button>
+  </div>
+  <div class="autobanner" id="autoBan" hidden>Styrelsen beviljar alla nomineringar automatiskt just nu!</div>
   <div class="board">
     <h2>Pin Advisory Board</h2>
     <p class="sub">Styrelsen granskar förslag på nya pinnar och nomineringar. Den består av en ledamot som har alla tolv poster.</p>

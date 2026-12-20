@@ -431,6 +431,12 @@ function renderBoard(){
   const all=[...props(),...noms()].sort((a,b)=>(b.at||0)-(a.at||0));
   const pend=all.filter(x=>x.status==='pending');
   $('inboxN').textContent=isBoard&&pend.length?pend.length:'';
+  const on=!!S.auto,np=pend.filter(x=>x.kind==='n').length;
+  $('autoBox').hidden=!isBoard;$('autoBox').classList.toggle('on',on);
+  $('autoSw').setAttribute('aria-checked',on);$('autoSw').textContent=on?'PÅ':'AV';
+  $('autoT').textContent='Autobeviljning '+(on?'är på':'är av');
+  $('autoP').textContent=on?'Alla nya nomineringar beviljas direkt. Tryck för att stänga av.':(np?'Slå på så beviljas de '+np+' väntande nomineringarna och alla nya, tills du stänger av.':'Slå på så beviljas alla nya nomineringar direkt, tills du stänger av.');
+  $('autoBan').hidden=isBoard||!on;
   $('inboxTtl').textContent=isBoard?'Ärenden att besluta':'Ärenden hos styrelsen';
   $('inbox').innerHTML=pend.length?pend.map(x=>itemHtml(x,isBoard)).join(''):'<p>Inga ärenden väntar. Styrelsen tar en fikapaus.</p>';
   const done=all.filter(x=>x.status!=='pending').sort((a,b)=>(b.dat||0)-(a.dat||0)).slice(0,40);
@@ -603,6 +609,14 @@ $('photoIn').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   let d;try{d=await shrink(f)}catch(err){toast('Kunde inte läsa bilden. Prova en annan.');return}
   await act('photo',{data:d},'Profilbilden är sparad!')});
 $('photoRm').addEventListener('click',e=>{if(confirm2('Ta bort din profilbild?',e.currentTarget))act('photo/remove',{},'Bilden är borttagen.')});
+$('autoSw').addEventListener('click',async e=>{
+  const on=!S.auto,btn=e.currentTarget;
+  const np=S.nominations.filter(x=>x.status==='pending').length;
+  if(on&&np&&!btn.dataset.sure){btn.dataset.sure='1';toast('Tryck en gång till för att bevilja alla '+np+' väntande nomineringar.');setTimeout(()=>delete btn.dataset.sure,4000);return}
+  delete btn.dataset.sure;
+  const r=await act('auto',{on});
+  if(r){toast(on?(r.approved?'Autobeviljning på. '+r.approved+' nomineringar beviljades.':'Autobeviljning på.'):'Autobeviljning av. Nya nomineringar väntar på dig igen.');if(on&&r.approved)confetti(P.gold)}
+});
 $('dUndo').addEventListener('click',()=>act('unearn',{badge:open}));
 $('dNom').addEventListener('click',()=>{const id=open;closeDlg();location.hash='#styrelsen';$('nB').value=id;prevN();setTimeout(()=>$('nForm').scrollIntoView({behavior:'smooth',block:'start'}),50)});
 $('pForm').addEventListener('submit',async e=>{
@@ -617,7 +631,8 @@ $('nForm').addEventListener('submit',async e=>{
   e.preventDefault();
   if(!$('nTo').value){toast('Välj vem du nominerar.');return}
   $('nGo').disabled=true;
-  if(await act('nominate',{badge:$('nB').value,to:+$('nTo').value,why:$('nW').value.trim()},'Nomineringen ligger nu hos styrelsen!')){$('nW').value='';$('nTo').value=''}
+  const bb=byId($('nB').value),r=await act('nominate',{badge:$('nB').value,to:+$('nTo').value,why:$('nW').value.trim()});
+  if(r){toast(r.auto?'Beviljad direkt! Styrelsen har autobeviljning på.':'Nomineringen ligger nu hos styrelsen!');if(r.auto&&bb)confetti(bb.c);$('nW').value='';$('nTo').value='';renderSuggest()}
   $('nGo').disabled=false;
 });
 $('mForm').addEventListener('submit',async e=>{

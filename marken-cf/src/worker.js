@@ -45,6 +45,7 @@ export class Marken extends DurableObject {
         create table if not exists earned(member_id integer not null, badge text not null, at integer not null, primary key(member_id, badge));
         create table if not exists custom(id integer primary key autoincrement, n text, s text, k text, sh text, i text, p text, d text, by_member integer, at integer);
         create table if not exists proposals(id integer primary key autoincrement, member_id integer, n text, s text, k text, sh text, i text, p text, d text, at integer, status text not null default 'pending', decided_at integer);
+        create table if not exists settings(k text primary key, v text);
         create table if not exists photos(member_id integer primary key, data blob not null, at integer not null);
         create table if not exists nominations(id integer primary key autoincrement, member_id integer, to_member integer, badge text, why text not null default '', at integer, status text not null default 'pending', decided_at integer);
       `);
@@ -55,6 +56,7 @@ export class Marken extends DurableObject {
   }
 
   q(sql, ...b) { return this.sql.exec(sql, ...b).toArray(); }
+  auto() { return this.q("select v from settings where k='auto'")[0]?.v === '1'; }
 
   async who(req) {
     const t = cookieOf(req);
@@ -98,6 +100,7 @@ export class Marken extends DurableObject {
         custom: this.q('select id,n,s,k,sh,i,p,d,by_member as by,at from custom order by id'),
         proposals: this.q('select id,member_id as u,n,s,k,sh,i,p,d,status,at,decided_at as dat from proposals order by id desc limit 300'),
         nominations: this.q('select id,member_id as u,to_member as "to",badge,why,status,at,decided_at as dat from nominations order by id desc limit 1000'),
+        auto: this.auto(),
       });
     }
     const pm = path.match(/^photo\/(\d+)$/);
@@ -139,12 +142,22 @@ export class Marken extends DurableObject {
       const to = parseInt(body.to, 10);
       if (!okId(body.badge) || !Number.isInteger(to) || !this.q('select id from members where id=?', to)[0]) return json({ error: 'fält' }, 400);
       if (this.sql.exec("select count(*) as n from nominations where member_id=? and status='pending'", me.id).one().n >= 30) return json({ error: 'för många' }, 429);
-      this.sql.exec('insert into nominations(member_id,to_member,badge,why,at) values(?,?,?,?,?)', me.id, to, body.badge, txt(body.why, 200), now);
-      return json({ ok: true });
+      const auto = this.auto();
+      this.sql.exec('insert into nominations(member_id,to_member,badge,why,at,status,decided_at) values(?,?,?,?,?,?,?)', me.id, to, body.badge, txt(body.why, 200), now, auto ? 'ok' : 'pending', auto ? now : null);
+      return json({ ok: true, auto });
     }
 
     // ---- Styrelsen ----
     if (!board) return json({ error: 'board' }, 403);
+    if (path === 'auto') {
+      const on = !!body.on;
+      let n = 0;
+      this.ctx.storage.transactionSync(() => {
+        this.sql.exec("insert into settings(k,v) values('auto',?) on conflict(k) do update set v=excluded.v", on ? '1' : '0');
+        if (on) { n = this.sql.exec("select count(*) as n from nominations where status='pending'").one().n; this.sql.exec("update nominations set status='ok',decided_at=? where status='pending'", now); }
+      });
+      return json({ ok: true, on, approved: n });
+    }
     if (path === 'decide') {
       const st = body.ok ? 'ok' : 'no', id = parseInt(body.id, 10);
       if (body.kind === 'p') {
