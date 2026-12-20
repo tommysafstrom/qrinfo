@@ -441,7 +441,7 @@ function renderBoard(){
   const to=$('nTo'),ct=to.value;
   to.innerHTML='<option value="">Välj person</option>'+S.members.map(m=>`<option value="${m.id}">${esc(who(m.id))}</option>`).join('');
   if(ct&&mem(+ct))to.value=ct;
-  prevN();
+  prevN();renderSuggest();
   $('admin').hidden=!isBoard;
   if(isBoard)$('members').innerHTML=S.members.map(m=>`<div class="item">${av(m.id)}<div><b>${esc(m.name)}</b>${m.nick?` «${esc(m.nick)}»`:''}${m.board?' <span class="st y">Styrelsen</span>':''}<p>${(S.earned.filter(e=>e.m===m.id).length)} pinnar tagna</p></div><div class="acts"><button class="no" data-link="${m.id}">Ny länk</button>${m.photo?`<button class="no" data-prm="${m.id}">Ta bort bild</button>`:''}${m.id===uid?'':`<button class="no" data-rm="${m.id}">Ta bort</button>`}</div></div>`).join('');
 }
@@ -480,8 +480,29 @@ function renderPerson(){
   $('pHead').innerHTML=`${av(m.id,'big')}<div><h2>${esc(m.name)}${m.id===uid?' (du)':''}</h2>${m.nick?`<div class="nkn">«${esc(m.nick)}»</div>`:''}<p>${bs.length} ${bs.length===1?'pinne':'pinnar'} · ${esc(rankOf(bs.length))}${m.board?' · Har alla 12 poster i styrelsen':''}</p></div>`;
   $('pBand').innerHTML=bs.length?bs.map(x=>`<button class="pb" data-id="${esc(x.b.id)}">${badge(x.b)}<span><b>${esc(x.b.n)}</b><br>${x.aw?'Tilldelad av styrelsen':'Tog själv'} ${esc(day(x.at))}</span></button>`).join(''):`<p class="empty" style="grid-column:1/-1">Inga pinnar än. Nominera ${esc(m.name)}!</p>`;
   $('pNom').hidden=false;$('pNom').textContent='Nominera '+m.name;
+  const self=m.id===uid,sg=suggestFor(m.id);
+  $('pSuggT').textContent=self?'Har det här hänt dig?':'Kanske något för '+m.name+'?';
+  $('pSugg').innerHTML=sg.map(b=>`<button class="sg" ${self?`data-id="${esc(b.id)}"`:`data-sugg="${esc(b.id)}"`}>${badge(b)}<b>${esc(b.n)}</b><small>${self?'Ta pinnen':'Nominera'}</small></button>`).join('');
   const hist=[...props(),...noms()].filter(x=>x.u===m.id||x.to===m.id).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,40);
   $('pHist').innerHTML=hist.length?hist.map(x=>itemHtml(x,false)).join(''):'<p>Inga nomineringar eller förslag än.</p>';
+}
+
+// ---------- Nomineringsförslag ----------
+// Pinnar personen inte har. Samma förslag hela dagen, nya i morgon.
+function suggestFor(id,n=6){
+  const have=new Set(badgesOf(id).map(y=>y.b.id));
+  const pend=new Set(S.nominations.filter(x=>x.status==='pending'&&x.to===id).map(x=>x.badge));
+  let seed=(id*7919+Math.floor(Date.now()/864e5))>>>0;
+  const r=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
+  return B.filter(b=>!have.has(b.id)&&!pend.has(b.id)).map(b=>[r(),b]).sort((a,c)=>a[0]-c[0]).slice(0,n).map(v=>v[1]);
+}
+function renderSuggest(){
+  if(!S)return;
+  const to=+$('nTo').value,m=mem(to);
+  $('nSuggW').hidden=!m;
+  if(!m)return;
+  $('nSuggN').textContent=m.id===uid?'dig':m.name;
+  $('nSugg').innerHTML=suggestFor(to,5).map(b=>`<button type="button" data-pick="${esc(b.id)}" aria-pressed="${$('nB').value===b.id}">${esc(b.n)}</button>`).join('');
 }
 
 // ---------- Ärendeförklaring ----------
@@ -537,6 +558,8 @@ document.addEventListener('click',async e=>{
     return}
   const cs=e.target.closest('[data-case]');if(cs&&!e.target.closest('.dlg')){openCase(cs.dataset.case);return}
   if(e.target.id==='cov'||e.target.id==='cX'){closeCase();return}
+  const sgb=e.target.closest('[data-sugg]');if(sgb){const id=pid,b=sgb.dataset.sugg;location.hash='#styrelsen';setTimeout(()=>{$('nTo').value=String(id);$('nB').value=b;prevN();renderSuggest();$('nForm').scrollIntoView({behavior:'smooth',block:'start'});$('nW').focus({preventScroll:true})},60);return}
+  const pk=e.target.closest('[data-pick]');if(pk){$('nB').value=pk.dataset.pick;prevN();renderSuggest();return}
   const ln=e.target.closest('[data-link]');if(ln){const m=mem(+ln.dataset.link);if(!m)return;
     if(m.id===uid&&!confirm2('Din nuvarande länk slutar fungera på andra enheter. Fortsätt?',ln))return;
     if(m.id!==uid&&!confirm2('Den gamla länken till '+m.name+' slutar fungera. Fortsätt?',ln))return;
@@ -552,11 +575,12 @@ document.addEventListener('click',async e=>{
 function confirm2(msg,btn){if(btn.dataset.sure)return true;btn.dataset.sure='1';const t=btn.textContent;btn.textContent='Säker? Tryck igen';toast(msg);setTimeout(()=>{delete btn.dataset.sure;btn.textContent=t},4000);return false}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('cov').hidden)closeCase();else if(open)closeDlg()}if(e.key==='Enter'&&e.target.dataset?.case){e.target.click()}if(e.key==='Enter'&&e.target.dataset?.person){e.target.click()}});
 $('pBack').addEventListener('click',()=>{location.hash=prevHash&&!prevHash.startsWith('#p-')?prevHash:'#ganget'});
-$('pNom').addEventListener('click',()=>{const id=pid;location.hash='#styrelsen';setTimeout(()=>{$('nTo').value=String(id);$('nForm').scrollIntoView({behavior:'smooth',block:'start'})},60)});
+$('pNom').addEventListener('click',()=>{const id=pid;location.hash='#styrelsen';setTimeout(()=>{$('nTo').value=String(id);renderSuggest();$('nForm').scrollIntoView({behavior:'smooth',block:'start'})},60)});
 $('q').addEventListener('input',render);
 ['pN','pS','pSh'].forEach(i=>$(i).addEventListener('input',prevP));
 $('pSh').addEventListener('change',prevP);
-$('nB').addEventListener('change',prevN);
+$('nB').addEventListener('change',()=>{prevN();renderSuggest()});
+$('nTo').addEventListener('change',renderSuggest);
 const setNick=v=>{v=str(v,24).trim();if(!S||v===(S.me.nick||''))return;S.me.nick=v;act('nick',{nick:v})};
 $('nick').addEventListener('change',e=>setNick(e.target.value));
 $('nick').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});

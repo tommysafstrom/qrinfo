@@ -218,6 +218,8 @@ h3.ttl{font-size:26px;margin-bottom:12px}
   <div class="phead" id="pHead"></div>
   <div class="band"><div class="grid" id="pBand"></div></div>
   <div class="btns" style="justify-content:start;margin-top:16px"><button class="take" id="pNom">Nominera</button></div>
+  <h3 class="ttl" style="margin-top:28px" id="pSuggT"></h3>
+  <div class="sugg" id="pSugg"></div>
   <h3 class="ttl" style="margin-top:28px">Historik</h3>
   <div class="items" id="pHist"></div>
 </section>
@@ -270,6 +272,7 @@ h3.ttl{font-size:26px;margin-bottom:12px}
       <div class="prev"><div id="nPrev"></div><p id="nPrevTxt">Välj en pinne och en person. Styrelsen beslutar.</p></div>
       <label>Pinne<select id="nB"></select></label>
       <label>Vem?<select id="nTo"></select></label>
+      <div id="nSuggW" hidden><b style="font-size:14px">Förslag till <span id="nSuggN"></span></b><div class="hits" id="nSugg" style="margin-top:6px"></div></div>
       <label>Motivering<textarea id="nW" rows="3" maxlength="200" placeholder="Jag såg med egna ögon hur …"></textarea></label>
       <button class="go" id="nGo">Skicka nomineringen</button>
     </form>
@@ -312,6 +315,10 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 18px 40px}
   <button class="undo" id="dUndo" hidden>Lämna tillbaka pinnen</button>
 </div></div>
 <style>
+.sugg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.sg{border:0;background:var(--card);border-radius:20px;padding:14px 10px;box-shadow:0 2px 0 var(--line);display:grid;justify-items:center;gap:4px;text-align:center}
+.sg .bd{width:84px}.sg b{font-size:15px}.sg small{color:var(--tom);font-weight:800}
+.hits button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#1b1830}
 .item[data-case]{cursor:pointer}.item[data-case]:hover{outline:2px solid var(--sun)}
 .more{font-size:13px;font-weight:800;color:var(--tom)}
 .facts{display:grid;gap:8px;text-align:left;margin:0 0 18px}
