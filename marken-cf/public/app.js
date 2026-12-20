@@ -284,7 +284,7 @@ function badge(b){
 // ---------- Tillstånd ----------
 const $=id=>document.getElementById(id);
 let B=BASE.slice(),S=null,uid=null,isBoard=false,busy=false;
-let filt='Alla',open=null;
+let filt='Alla',open=null,pid=null,prevHash='#topp';
 const API='api/';
 const byId=id=>B.find(b=>b.id===id);
 const str=(v,n)=>String(v??'').slice(0,n);
@@ -294,6 +294,13 @@ const myEarned=()=>new Map((S?.earned||[]).filter(e=>e.m===uid).map(e=>[e.b,e.at
 const award=id=>(S?.nominations||[]).find(n=>n.status==='ok'&&n.to===uid&&n.badge===id);
 const got=id=>myEarned().has(id)||!!award(id);
 const mineList=()=>B.filter(b=>got(b.id));
+const rankOf=n=>RANK.filter(r=>n>=r[0]).pop()[1];
+function badgesOf(id){
+  const m=new Map();
+  (S?.earned||[]).filter(e=>e.m===id).forEach(e=>m.set(e.b,{at:e.at,self:true}));
+  (S?.nominations||[]).filter(x=>x.status==='ok'&&x.to===id).forEach(x=>m.set(x.badge,{at:x.dat||x.at,aw:x}));
+  return [...m].filter(([b])=>byId(b)).map(([b,v])=>({b:byId(b),...v})).sort((a,c)=>c.at-a.at);
+}
 const note=t=>{$('note').textContent=t};
 let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,4500)};
 const day=t=>new Date(t).toLocaleDateString('sv-SE',{day:'numeric',month:'short',year:'numeric'});
@@ -348,7 +355,7 @@ function render(){
   const mine=mineList().sort((a,b)=>at(a.id)-at(b.id));
   $('band').innerHTML=mine.length?mine.map(b=>`<button data-id="${esc(b.id)}" title="${esc(b.n)}">${badge(b)}</button>`).join(''):`<p class="empty" style="grid-column:1/-1">Ditt band är tomt än så länge.<br>Satte du på dig strumporna i fel ordning i dag? Börja där!</p>`;
   $('minaTxt').textContent=mine.length?`Du har ${mine.length} av ${B.length} märken.`:'Här syns märkena du har tagit.';
-  renderTop();renderBoard();
+  renderTop();renderBoard();renderGang();if(pid!=null)renderPerson();
   if(open)renderDlg();
 }
 
@@ -358,7 +365,7 @@ function renderTop(){
   S.earned.forEach(e=>add(e.m,e.b));
   S.nominations.filter(x=>x.status==='ok').forEach(x=>add(x.to,x.badge));
   const rows=Object.entries(m).map(([id,s])=>({id:+id,ids:[...s]})).sort((a,b)=>b.ids.length-a.ids.length);
-  $('list').innerHTML=rows.map((r,i)=>`<div class="row${r.id===uid?' me':''}"><div class="pos">${i+1}</div><div><div class="nm">${esc(who(r.id))}</div><div class="mini">${r.ids.length?r.ids.map(id=>badge(byId(id))).join(''):'<small>Inga märken än</small>'}</div></div><div class="n">${r.ids.length}</div></div>`).join('');
+  $('list').innerHTML=rows.map((r,i)=>`<div class="row${r.id===uid?' me':''}" data-person="${r.id}" role="link" tabindex="0"><div class="pos">${i+1}</div><div><div class="nm">${esc(who(r.id))}</div><div class="mini">${r.ids.length?r.ids.map(id=>badge(byId(id))).join(''):'<small>Inga märken än</small>'}</div></div><div class="n">${r.ids.length}</div></div>`).join('');
 }
 
 const props=()=>S.proposals.map(x=>({...x,kind:'p',key:'p'+x.id}));
@@ -415,6 +422,23 @@ function renderDlg(){
 function openDlg(id){open=id;$('dBadge').innerHTML=badge(byId(id));renderDlg();$('ov').hidden=false;$('dX').focus()}
 function closeDlg(){open=null;$('ov').hidden=true}
 
+function renderGang(){
+  if(!S)return;
+  const ms=[...S.members].sort((a,b)=>a.name.localeCompare(b.name,'sv'));
+  $('people').innerHTML=ms.map(m=>{const n=badgesOf(m.id).length;return `<button class="pcard" data-person="${m.id}"><span class="big">${esc((m.name[0]||'?').toUpperCase())}</span><b>${esc(m.name)}${m.id===uid?' (du)':''}</b>${m.nick?`<i>«${esc(m.nick)}»</i>`:''}<small>${n} ${n===1?'märke':'märken'} · ${esc(rankOf(n))}</small></button>`}).join('');
+}
+function renderPerson(){
+  if(!S||pid==null)return;
+  const m=mem(pid);
+  if(!m){$('pHead').innerHTML='<p>Den här personen finns inte längre.</p>';$('pBand').innerHTML='';$('pHist').innerHTML='';$('pNom').hidden=true;return}
+  const bs=badgesOf(m.id);
+  $('pHead').innerHTML=`<span class="big">${esc((m.name[0]||'?').toUpperCase())}</span><div><h2>${esc(m.name)}${m.id===uid?' (du)':''}</h2>${m.nick?`<div class="nkn">«${esc(m.nick)}»</div>`:''}<p>${bs.length} ${bs.length===1?'märke':'märken'} · ${esc(rankOf(bs.length))}${m.board?' · Har alla 12 poster i styrelsen':''}</p></div>`;
+  $('pBand').innerHTML=bs.length?bs.map(x=>`<button class="pb" data-id="${esc(x.b.id)}">${badge(x.b)}<span><b>${esc(x.b.n)}</b><br>${x.aw?'Tilldelat av styrelsen':'Tog själv'} ${esc(day(x.at))}</span></button>`).join(''):`<p class="empty" style="grid-column:1/-1">Inga märken än. Nominera ${esc(m.name)}!</p>`;
+  $('pNom').hidden=false;$('pNom').textContent='Nominera '+m.name;
+  const hist=[...props(),...noms()].filter(x=>x.u===m.id||x.to===m.id).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,40);
+  $('pHist').innerHTML=hist.length?hist.map(x=>itemHtml(x,false)).join(''):'<p>Inga nomineringar eller förslag än.</p>';
+}
+
 // ---------- Länkar ----------
 function showLink(name,url){
   $('linkWho').textContent='Personlig länk till '+name;$('linkUrl').value=url;$('linkBox').hidden=false;
@@ -423,6 +447,7 @@ function showLink(name,url){
 
 // ---------- Händelser ----------
 document.addEventListener('click',async e=>{
+  const pr=e.target.closest('[data-person]');if(pr&&!e.target.closest('.dlg')){prevHash=location.hash||'#topp';location.hash='#p-'+pr.dataset.person;return}
   const k=e.target.closest('[data-k]');if(k){filt=k.dataset.k;render();return}
   const dec=e.target.closest('[data-dec]');if(dec){
     const key=dec.dataset.dec,ok=dec.dataset.ok==='1',x=[...props(),...noms()].find(i=>i.key===key);if(!x)return;
@@ -442,7 +467,9 @@ document.addEventListener('click',async e=>{
 });
 // Tvåstegsbekräftelse på knappen (confirm() kan vara blockerat i vissa appar)
 function confirm2(msg,btn){if(btn.dataset.sure)return true;btn.dataset.sure='1';const t=btn.textContent;btn.textContent='Säker? Tryck igen';toast(msg);setTimeout(()=>{delete btn.dataset.sure;btn.textContent=t},4000);return false}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open)closeDlg()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open)closeDlg();if(e.key==='Enter'&&e.target.dataset?.person){e.target.click()}});
+$('pBack').addEventListener('click',()=>{location.hash=prevHash&&!prevHash.startsWith('#p-')?prevHash:'#ganget'});
+$('pNom').addEventListener('click',()=>{const id=pid;location.hash='#styrelsen';setTimeout(()=>{$('nTo').value=String(id);$('nForm').scrollIntoView({behavior:'smooth',block:'start'})},60)});
 $('q').addEventListener('input',render);
 ['pN','pS','pSh'].forEach(i=>$(i).addEventListener('input',prevP));
 $('pSh').addEventListener('change',prevP);
@@ -483,10 +510,12 @@ $('linkShare').addEventListener('click',async()=>{try{await navigator.share({tit
 $('logout').addEventListener('click',async()=>{try{await fetch(API+'logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})}catch(e){}location.reload()});
 
 // ---------- Flikar ----------
-const TABS=['alla','mina','topp','styrelsen'];
-function route(){const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'alla';
-  TABS.forEach(x=>$(x).hidden=x!==t);
-  document.querySelectorAll('nav a').forEach(a=>a.dataset.t===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+const TABS=['alla','mina','topp','ganget','styrelsen'];
+function route(){const h=location.hash.slice(1),pm=h.match(/^p-(\d+)$/);pid=pm?+pm[1]:null;
+  const t=pm?'person':TABS.includes(h)?h:'alla',nt=pm?'ganget':t;
+  [...TABS,'person'].forEach(x=>$(x).hidden=x!==t);
+  document.querySelectorAll('nav a').forEach(a=>a.dataset.t===nt?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(pm){renderPerson();$('person').scrollIntoView({block:'start'})}}
 addEventListener('hashchange',route);route();
 
 // ---------- Konfetti ----------
