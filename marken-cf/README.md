@@ -1,4 +1,4 @@
-# Märkesjakten (Cloudflare)
+# Pinne-pinne-pinne (förr Märkesjakten)
 
 Märkesappen med vardagsmärken och Pin Advisory Board.
 Körs som en Cloudflare Worker med en Durable Object (SQLite) som databas.

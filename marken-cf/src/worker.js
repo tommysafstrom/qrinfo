@@ -1,4 +1,4 @@
-// Märkesjakten – Cloudflare Worker + Durable Object (SQLite)
+// Pinne-pinne-pinne (förr Märkesjakten) – Cloudflare Worker + Durable Object (SQLite)
 // Statiska filer (index.html, app.js) ligger i ../public och serveras av Cloudflare.
 // Allt under /api/ och /m/ går till en enda Durable Object som äger databasen.
 

@@ -136,6 +136,22 @@ skon|Vems sko?|SKON?|Familj|f|shoe|brown|Hittade en sko i hallen som ingen äger
 gruppkram|Gruppkramen|GRUPPKRAM|Familj|r|heart|crimson|Fick till en kram med hela familjen samtidigt.
 bla|Bläää|BLÄÄ|Familj|s|spoon|lime|Någon sa att maten var äcklig innan den ens smakat.
 precisdar|Precis där|DÄR!|Familj|o|glasses|teal|Någon frågade var något var, och det låg precis framför dem.
+liftko|Liftköfilosofen|LIFTKÖN|Alpint|r|lift|blue|Stod i liftkön i mer än tjugo minuter och höll humöret uppe.
+stavtapp|Stavtapparen|STAVEN|Alpint|o|skis|rose|Tappade en stav från liften.
+panda|Pandaansiktet|PANDA|Alpint|r|goggles|amber|Fick en bränna med vita ringar efter skidglasögonen.
+robotgang|Robotgången|PJÄXOR|Alpint|s|skiboot|slate|Gick i pjäxor genom hela byn som en robot.
+utspridd|Skidlotteriet|UTSPRIDD|Alpint|f|skis|purple|Föll så att skidor, stavar och mössa hamnade på olika ställen i backen.
+forstaak|Första åket|FÖRSTA ÅK|Alpint|p|mountain|cobalt|Åkte första åket i nypistad backe innan någon annan.
+sistalift|Sista liften|SISTA LIFT|Alpint|p|lift|night|Hann med sista liften precis innan den stängde.
+afterski|Pjäxdansaren|AFTERSKI|Alpint|o|note|pink|Dansade i pjäxor på afterski.
+kakao|Kakaopausen|KAKAO|Alpint|r|coffee|brown|Tog fler kakaopauser än åk på en och samma dag.
+plogen|Plogkungen|PLOGEN|Alpint|s|skis|sky|Åkte en hel röd backe i plog.
+vantar|Frusna fingrar|FRUSEN|Alpint|r|flake|ice|Glömde vantarna i stugan och åkte ändå.
+slapflift|Släpliftsfallet|SLÄPLIFT|Alpint|f|lift|orange|Ramlade av släpliften och fick gå tillbaka till starten.
+svartbacke|Svarta backen|SVART|Alpint|p|mountain|volt|Tog sig ner för en svart backe. Hur spelar ingen roll.
+liftsnack|Liftsnacket|LIFTSNACK|Alpint|o|speech|teal|Pratade med en främling hela vägen upp i stolliften.
+pjaxkamp|Pjäxkampen|PJÄXKAMP|Alpint|r|skiboot|red|Kämpade i mer än fem minuter för att få på pjäxorna.
+liftkort|Liftkortet|LIFTKORT|Alpint|s|key|gold|Kom fram till spärren och hade glömt liftkortet.
 `;
 const SHC={r:'round',s:'shield',p:'pin',f:'flag',o:'rosette'};
 const BASE=RAW.trim().split('\n').map(l=>{const [id,n,s,k,sh,i,p,d]=l.split('|');return {id,n,s,k,sh:SHC[sh],i,c:P[p]||P.blue,d}});
@@ -262,6 +278,10 @@ const IC={
  jar:(a,b)=>`<rect x="34" y="16" width="32" height="10" rx="3" fill="${b}"/><path d="M32 28h36v38a6 6 0 0 1-6 6H38a6 6 0 0 1-6-6z" fill="${a}"/><rect x="38" y="40" width="24" height="16" rx="2" fill="#fff" opacity=".85"/>`,
  mail:(a,b)=>`<rect x="20" y="26" width="60" height="40" rx="5" fill="${a}"/><path d="M22 28l28 21 28-21" stroke="${b}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
  light:(a,b)=>`<rect x="37" y="14" width="26" height="62" rx="9" fill="${a}"/><circle cx="50" cy="27" r="6.5" fill="#6b7280"/><circle cx="50" cy="45" r="6.5" fill="#6b7280"/><circle cx="50" cy="63" r="6.5" fill="#22c55e"/>`,
+ lift:(a,b)=>`<path d="M14 28L86 16" stroke="${b}" stroke-width="3" stroke-linecap="round"/><path d="M52 22v16" stroke="${a}" stroke-width="4"/><path d="M34 38h34" stroke="${a}" stroke-width="4" stroke-linecap="round"/><path d="M36 38v22h30" stroke="${a}" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 72h30" stroke="${b}" stroke-width="4" stroke-linecap="round"/><path d="M48 60v10M60 60v10" stroke="${a}" stroke-width="4" stroke-linecap="round"/>`,
+ goggles:(a,b)=>`<path d="M16 45h68" stroke="${b}" stroke-width="7" stroke-linecap="round"/><path d="M24 32h52a6 6 0 0 1 6 6v12a10 10 0 0 1-10 10H62l-6-8h-12l-6 8H28a10 10 0 0 1-10-10V38a6 6 0 0 1 6-6z" fill="${a}"/><path d="M30 40q20-6 40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/>`,
+ skiboot:(a,b)=>`<path d="M34 18h22l4 24 14 10v12H30V44z" fill="${a}"/><path d="M34 28h22M34 36h24" stroke="${b}" stroke-width="3"/><rect x="26" y="64" width="54" height="7" rx="3" fill="${b}"/>`,
+ skis:(a,b)=>`<path d="M26 72L66 20" stroke="${a}" stroke-width="7" stroke-linecap="round"/><path d="M74 72L34 20" stroke="${b}" stroke-width="7" stroke-linecap="round"/><path d="M64 22q3-6 8-4M36 22q-3-6-8-4" stroke-width="5" fill="none" stroke-linecap="round" stroke="${a}"/>`,
  banner:(a,b)=>`<path d="M32 16v60" stroke="${b}" stroke-width="4.5" stroke-linecap="round"/><path d="M34 19h38l-8 12 8 12H34z" fill="${a}"/><circle cx="32" cy="15" r="3.5" fill="${b}"/>`
 };
 let U=0;
@@ -523,7 +543,7 @@ $('mForm').addEventListener('submit',async e=>{
   if(r){showLink(name,r.link);$('mN').value='';$('mK').value=''}
 });
 $('linkCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('linkUrl').value);toast('Länken är kopierad.')}catch(e){$('linkUrl').select();toast('Markera och kopiera länken.')}});
-$('linkShare').addEventListener('click',async()=>{try{await navigator.share({title:'Märkesjakten',text:'Här är din personliga länk till Märkesjakten. Spara den!',url:$('linkUrl').value})}catch(e){}});
+$('linkShare').addEventListener('click',async()=>{try{await navigator.share({title:'Pinne-pinne-pinne',text:'Här är din personliga länk till Pinne-pinne-pinne. Spara den!',url:$('linkUrl').value})}catch(e){}});
 $('logout').addEventListener('click',async()=>{try{await fetch(API+'logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})}catch(e){}location.reload()});
 
 // ---------- Flikar ----------
