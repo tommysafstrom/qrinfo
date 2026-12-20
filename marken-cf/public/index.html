@@ -243,8 +243,17 @@ h3.ttl{font-size:26px;margin-bottom:12px}
   <div class="autobanner" id="autoBan" hidden>Styrelsen beviljar alla nomineringar automatiskt just nu!</div>
   <div class="board">
     <h2>Pin Advisory Board</h2>
-    <p class="sub">Styrelsen granskar förslag på nya pinnar och nomineringar. Den består av en ledamot som har alla tolv poster.</p>
-    <div class="stats"><div><b>12</b>poster</div><div><b>1</b>ledamot</div><div><b>100 %</b>närvaro</div><div><b>Alltid</b>beslutsför</div></div>
+    <p class="sub">Styrelsen granskar förslag på nya pinnar och nomineringar. Den består av en enda person.</p>
+    <style>
+    .leader{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:linear-gradient(135deg,#ffcf3a,#ff9f1c);color:#1b1830;border-radius:24px;padding:20px;margin-bottom:20px}
+    .leader .big,.leader img.big{width:96px;height:96px;border-radius:50%;background:#fff;color:#1b1830;display:grid;place-items:center;font-family:Fredoka;font-size:44px;font-weight:700;border:4px solid #1b1830;object-fit:cover}
+    .leader .ttl2{font-family:Fredoka;font-size:clamp(20px,4.5vw,28px);font-weight:700;line-height:1.1}
+    .leader .nm2{font-weight:800;font-size:18px;margin-top:6px}.leader .nk2{font-style:italic}
+    .seatsT{font-family:Fredoka;font-size:20px;font-weight:600;margin:4px 0 12px;color:#cfcae8}
+    </style>
+    <div class="leader" id="leader"></div>
+    <div class="stats"><div><b>1</b>ledamot</div><div><b>12</b>poster</div><div><b>100 %</b>närvaro</div><div><b>Alltid</b>beslutsför</div></div>
+    <div class="seatsT">Hans tolv poster</div>
     <div class="seats" id="seats"></div>
   </div>
 
