@@ -34,6 +34,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .nick input{background:#fff;color:#1b1830;border-color:#1b1830;font-family:Fredoka;font-weight:600;font-size:18px}
 .nick button{flex:none;padding:0 14px;font-weight:800;border:2px solid #1b1830;background:#fff;border-radius:14px;font-size:15px;color:#1b1830}
 .nk{color:#cfcae8;font-size:13px;font-style:italic}
+.mephoto{display:flex;gap:12px;align-items:center;margin-top:16px}.mephoto b{font-size:14px}
+.pbtns{display:flex;gap:6px;margin-top:4px}
+.pbtn{border:2px solid #1b1830;background:#fff;color:#1b1830;border-radius:12px;padding:8px 14px;min-height:44px;font-weight:800;font-size:15px;cursor:pointer;display:inline-flex;align-items:center}
+.ph{object-fit:cover;padding:0;display:block}
+.av-s{width:28px;height:28px;border-radius:50%;background:var(--sun);color:#1b1830;display:inline-grid;place-items:center;font-family:Fredoka;font-size:14px;font-weight:700;vertical-align:middle;margin-right:6px;flex:none}
+img.av-s{display:inline-block}
+.nm{display:flex;align-items:center}
+.seat .who{display:flex;align-items:center}
+#myAv .big{width:64px;height:64px;border-radius:50%;background:#fff;color:#1b1830;display:grid;place-items:center;font-family:Fredoka;font-size:30px;font-weight:700;border:3px solid #1b1830}
+img.big,img.av{border-radius:50%}
 .pile{position:relative;aspect-ratio:1.35;max-height:340px}
 .pile .bd{position:absolute;width:38%;filter:drop-shadow(0 6px 0 rgba(0,0,0,.18));animation:bob 5s ease-in-out infinite}
 @keyframes bob{50%{translate:0 -8px}}
@@ -48,6 +58,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <h1>Märkesjakten</h1>
       <p>Märken för livets små ögonblick. Ta dem själv, nominera andra eller föreslå nya till styrelsen.</p>
       <div class="rank"><b id="rCount">0</b><div><span>Din titel</span><strong id="rTitle">Nybörjare</strong></div></div>
+      <div class="mephoto"><span id="myAv"></span><div><b>Din profilbild</b><div class="pbtns"><label class="pbtn">Välj bild<input type="file" id="photoIn" accept="image/*" hidden></label><button type="button" class="pbtn" id="photoRm" hidden>Ta bort</button></div></div></div>
       <div class="nick"><label for="nick">Ditt smeknamn</label><div><input id="nick" maxlength="24" placeholder="Hitta på ett"><button type="button" id="roll" >Slumpa</button></div></div>
     </div>
     <div class="pile" id="pile" aria-hidden="true"></div>

@@ -45,8 +45,10 @@ export class Marken extends DurableObject {
         create table if not exists earned(member_id integer not null, badge text not null, at integer not null, primary key(member_id, badge));
         create table if not exists custom(id integer primary key autoincrement, n text, s text, k text, sh text, i text, p text, d text, by_member integer, at integer);
         create table if not exists proposals(id integer primary key autoincrement, member_id integer, n text, s text, k text, sh text, i text, p text, d text, at integer, status text not null default 'pending', decided_at integer);
+        create table if not exists photos(member_id integer primary key, data blob not null, at integer not null);
         create table if not exists nominations(id integer primary key autoincrement, member_id integer, to_member integer, badge text, why text not null default '', at integer, status text not null default 'pending', decided_at integer);
       `);
+      if (!this.q("select name from pragma_table_info('members') where name='photo_at'").length) this.sql.exec('alter table members add column photo_at integer');
       const n = this.sql.exec('select count(*) as n from members').one().n;
       if (n === 0) for (const s of SEED) this.sql.exec('insert into members(name,nick,token_hash,is_board,created_at) values(?,?,?,?,?)', s.name, s.nick, s.hash, s.board, Date.now());
     });
@@ -84,21 +86,41 @@ export class Marken extends DurableObject {
     const me = await this.who(req);
     if (!me) return json({ error: 'login' }, 401);
     let body = {};
-    if (req.method === 'POST') { const t = await req.text(); if (t.length > 20000) return json({ error: 'stor' }, 413); try { body = JSON.parse(t || '{}'); } catch { return json({ error: 'json' }, 400); } }
+    if (req.method === 'POST') { const t = await req.text(); if (t.length > (path === 'photo' ? 400000 : 20000)) return json({ error: 'stor' }, 413); try { body = JSON.parse(t || '{}'); } catch { return json({ error: 'json' }, 400); } }
     const board = !!me.is_board, now = Date.now();
 
     if (req.method === 'GET' && path === 'state') {
       this.sql.exec('update members set last_seen=? where id=?', now, me.id);
       return json({
         me: { id: me.id, name: me.name, nick: me.nick, board },
-        members: this.q('select id,name,nick,is_board as board from members order by id').map(m => ({ ...m, board: !!m.board })),
+        members: this.q('select id,name,nick,is_board as board,photo_at as photo from members order by id').map(m => ({ ...m, board: !!m.board })),
         earned: this.q('select member_id as m,badge as b,at from earned'),
         custom: this.q('select id,n,s,k,sh,i,p,d,by_member as by,at from custom order by id'),
         proposals: this.q('select id,member_id as u,n,s,k,sh,i,p,d,status,at,decided_at as dat from proposals order by id desc limit 300'),
         nominations: this.q('select id,member_id as u,to_member as "to",badge,why,status,at,decided_at as dat from nominations order by id desc limit 1000'),
       });
     }
+    const pm = path.match(/^photo\/(\d+)$/);
+    if (req.method === 'GET' && pm) {
+      const r = this.q('select data from photos where member_id=?', parseInt(pm[1], 10))[0];
+      if (!r) return json({ error: 'saknas' }, 404);
+      return new Response(r.data, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' } });
+    }
     if (req.method !== 'POST') return json({ error: 'metod' }, 405);
+
+    if (path === 'photo') {
+      let bin;
+      try { bin = Uint8Array.from(atob(String(body.data || '')), c => c.charCodeAt(0)); } catch { return json({ error: 'bild' }, 400); }
+      if (bin.length < 200 || bin.length > 280000 || bin[0] !== 0xFF || bin[1] !== 0xD8 || bin[2] !== 0xFF) return json({ error: 'bild' }, 400);
+      this.sql.exec('insert into photos(member_id,data,at) values(?,?,?) on conflict(member_id) do update set data=excluded.data, at=excluded.at', me.id, bin.buffer, now);
+      this.sql.exec('update members set photo_at=? where id=?', now, me.id);
+      return json({ ok: true });
+    }
+    if (path === 'photo/remove') {
+      this.sql.exec('delete from photos where member_id=?', me.id);
+      this.sql.exec('update members set photo_at=null where id=?', me.id);
+      return json({ ok: true });
+    }
 
     if (path === 'nick') { this.sql.exec('update members set nick=? where id=?', txt(body.nick, 24), me.id); return json({ ok: true }); }
     if (path === 'earn') {
@@ -143,14 +165,15 @@ export class Marken extends DurableObject {
       this.sql.exec('insert into members(name,nick,token_hash,created_at) values(?,?,?,?)', name, txt(body.nick, 24) || genNick(), await sha(t), now);
       return json({ id: this.sql.exec('select last_insert_rowid() as id').one().id, link: link(t) });
     }
-    let m = path.match(/^members\/(\d+)\/(link|remove)$/);
+    let m = path.match(/^members\/(\d+)\/(link|remove|photo-remove)$/);
     if (m) {
       const id = parseInt(m[1], 10);
       if (!this.q('select id from members where id=?', id)[0]) return json({ error: 'saknas' }, 404);
+      if (m[2] === 'photo-remove') { this.sql.exec('delete from photos where member_id=?', id); this.sql.exec('update members set photo_at=null where id=?', id); return json({ ok: true }); }
       if (m[2] === 'link') { const t = newToken(); this.sql.exec('update members set token_hash=? where id=?', await sha(t), id); return json({ link: link(t) }); }
       if (id === me.id) return json({ error: 'själv' }, 400);
       this.ctx.storage.transactionSync(() => {
-        for (const s of ['delete from earned where member_id=?', 'delete from proposals where member_id=?', 'delete from nominations where member_id=? or to_member=?', 'delete from members where id=?'])
+        for (const s of ['delete from photos where member_id=?', 'delete from earned where member_id=?', 'delete from proposals where member_id=?', 'delete from nominations where member_id=? or to_member=?', 'delete from members where id=?'])
           this.sql.exec(s, ...Array(s.split('?').length - 1).fill(id));
       });
       return json({ ok: true });

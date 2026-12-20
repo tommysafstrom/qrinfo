@@ -294,6 +294,8 @@ const myEarned=()=>new Map((S?.earned||[]).filter(e=>e.m===uid).map(e=>[e.b,e.at
 const award=id=>(S?.nominations||[]).find(n=>n.status==='ok'&&n.to===uid&&n.badge===id);
 const got=id=>myEarned().has(id)||!!award(id);
 const mineList=()=>B.filter(b=>got(b.id));
+const av=(id,cls='av')=>{const m=mem(id);const l=esc(((m?.name||'?')[0]||'?').toUpperCase());return m?.photo?`<img class="${cls} ph" src="api/photo/${m.id}?v=${m.photo}" alt="" loading="lazy">`:`<span class="${cls}">${l}</span>`};
+const whoH=id=>av(id,'av-s')+'<span>'+esc(who(id))+'</span>';
 const rankOf=n=>RANK.filter(r=>n>=r[0]).pop()[1];
 function badgesOf(id){
   const m=new Map();
@@ -344,6 +346,7 @@ function render(){
   $('rTitle').textContent=RANK.filter(r=>n>=r[0]).pop()[1];
   $('hello').textContent='Hej '+S.me.name+'!';
   if(document.activeElement!==$('nick'))$('nick').value=S.me.nick||'';
+  $('myAv').innerHTML=av(uid,'big');$('photoRm').hidden=!mem(uid)?.photo;
   const chips=['Alla','Tagna','Ej tagna',...CATS,...(B.some(b=>b.k==='Egna')?['Egna']:[]),...(S.custom.length?['Nya från styrelsen']:[])];
   if(!chips.includes(filt))filt='Alla';
   $('chips').innerHTML=chips.map(k=>`<button data-k="${esc(k)}" aria-pressed="${k===filt}">${esc(k)}</button>`).join('');
@@ -365,7 +368,7 @@ function renderTop(){
   S.earned.forEach(e=>add(e.m,e.b));
   S.nominations.filter(x=>x.status==='ok').forEach(x=>add(x.to,x.badge));
   const rows=Object.entries(m).map(([id,s])=>({id:+id,ids:[...s]})).sort((a,b)=>b.ids.length-a.ids.length);
-  $('list').innerHTML=rows.map((r,i)=>`<div class="row${r.id===uid?' me':''}" data-person="${r.id}" role="link" tabindex="0"><div class="pos">${i+1}</div><div><div class="nm">${esc(who(r.id))}</div><div class="mini">${r.ids.length?r.ids.map(id=>badge(byId(id))).join(''):'<small>Inga märken än</small>'}</div></div><div class="n">${r.ids.length}</div></div>`).join('');
+  $('list').innerHTML=rows.map((r,i)=>`<div class="row${r.id===uid?' me':''}" data-person="${r.id}" role="link" tabindex="0"><div class="pos">${i+1}</div><div><div class="nm">${whoH(r.id)}</div><div class="mini">${r.ids.length?r.ids.map(id=>badge(byId(id))).join(''):'<small>Inga märken än</small>'}</div></div><div class="n">${r.ids.length}</div></div>`).join('');
 }
 
 const props=()=>S.proposals.map(x=>({...x,kind:'p',key:'p'+x.id}));
@@ -375,13 +378,13 @@ function itemHtml(x,acts){
   if(!b)return '';
   const st=x.status==='ok'?'<span class="st y">Beviljat</span>':x.status==='no'?'<span class="st n">Avslaget</span>':'<span class="st w">Väntar</span>';
   const txt=x.kind==='p'
-    ?`<b>Förslag: ${esc(x.n)}</b> ${st}<p>"${esc(x.d)}" · föreslaget av ${esc(who(x.u))}</p>`
-    :`<b>${esc(who(x.to))} nominerad till ${esc(b.n)}</b> ${st}<p>${x.why?`"${esc(x.why)}" · `:''}nominerad av ${esc(who(x.u))}</p>`;
+    ?`<b>Förslag: ${esc(x.n)}</b> ${st}<p>"${esc(x.d)}" · föreslaget av ${whoH(x.u)}</p>`
+    :`<b>${whoH(x.to)} nominerad till ${esc(b.n)}</b> ${st}<p>${x.why?`"${esc(x.why)}" · `:''}nominerad av ${whoH(x.u)}</p>`;
   return `<div class="item">${badge(b)}<div>${txt}</div>${acts&&x.status==='pending'?`<div class="acts"><button class="ok" data-dec="${x.key}" data-ok="1">Bevilja</button><button class="no" data-dec="${x.key}" data-ok="0">Avslå</button></div>`:'<div></div>'}</div>`;
 }
 function renderBoard(){
   const bm=S.members.find(m=>m.board);
-  document.querySelectorAll('.seat .who').forEach(e=>e.textContent=bm?bm.name:'Tommy');
+  document.querySelectorAll('.seat .who').forEach(e=>e.innerHTML=bm?av(bm.id,'av-s')+esc(bm.name):'Tommy');
   document.querySelectorAll('.seat .nk').forEach(e=>e.textContent=bm?.nick?'«'+bm.nick+'»':'');
   const all=[...props(),...noms()].sort((a,b)=>(b.at||0)-(a.at||0));
   const pend=all.filter(x=>x.status==='pending');
@@ -398,7 +401,7 @@ function renderBoard(){
   if(ct&&mem(+ct))to.value=ct;
   prevN();
   $('admin').hidden=!isBoard;
-  if(isBoard)$('members').innerHTML=S.members.map(m=>`<div class="item"><div class="av">${esc((m.name[0]||'?').toUpperCase())}</div><div><b>${esc(m.name)}</b>${m.nick?` «${esc(m.nick)}»`:''}${m.board?' <span class="st y">Styrelsen</span>':''}<p>${(S.earned.filter(e=>e.m===m.id).length)} märken tagna</p></div><div class="acts"><button class="no" data-link="${m.id}">Ny länk</button>${m.id===uid?'':`<button class="no" data-rm="${m.id}">Ta bort</button>`}</div></div>`).join('');
+  if(isBoard)$('members').innerHTML=S.members.map(m=>`<div class="item">${av(m.id)}<div><b>${esc(m.name)}</b>${m.nick?` «${esc(m.nick)}»`:''}${m.board?' <span class="st y">Styrelsen</span>':''}<p>${(S.earned.filter(e=>e.m===m.id).length)} märken tagna</p></div><div class="acts"><button class="no" data-link="${m.id}">Ny länk</button>${m.photo?`<button class="no" data-prm="${m.id}">Ta bort bild</button>`:''}${m.id===uid?'':`<button class="no" data-rm="${m.id}">Ta bort</button>`}</div></div>`).join('');
 }
 function prevP(){
   $('pPrev').innerHTML=badge({n:$('pN').value||'Nytt märke',s:($('pS').value||'NYTT').toUpperCase(),sh:$('pSh').value,i:$('pI').value,c:P[$('pP').value]});
@@ -425,14 +428,14 @@ function closeDlg(){open=null;$('ov').hidden=true}
 function renderGang(){
   if(!S)return;
   const ms=[...S.members].sort((a,b)=>a.name.localeCompare(b.name,'sv'));
-  $('people').innerHTML=ms.map(m=>{const n=badgesOf(m.id).length;return `<button class="pcard" data-person="${m.id}"><span class="big">${esc((m.name[0]||'?').toUpperCase())}</span><b>${esc(m.name)}${m.id===uid?' (du)':''}</b>${m.nick?`<i>«${esc(m.nick)}»</i>`:''}<small>${n} ${n===1?'märke':'märken'} · ${esc(rankOf(n))}</small></button>`}).join('');
+  $('people').innerHTML=ms.map(m=>{const n=badgesOf(m.id).length;return `<button class="pcard" data-person="${m.id}">${av(m.id,'big')}<b>${esc(m.name)}${m.id===uid?' (du)':''}</b>${m.nick?`<i>«${esc(m.nick)}»</i>`:''}<small>${n} ${n===1?'märke':'märken'} · ${esc(rankOf(n))}</small></button>`}).join('');
 }
 function renderPerson(){
   if(!S||pid==null)return;
   const m=mem(pid);
   if(!m){$('pHead').innerHTML='<p>Den här personen finns inte längre.</p>';$('pBand').innerHTML='';$('pHist').innerHTML='';$('pNom').hidden=true;return}
   const bs=badgesOf(m.id);
-  $('pHead').innerHTML=`<span class="big">${esc((m.name[0]||'?').toUpperCase())}</span><div><h2>${esc(m.name)}${m.id===uid?' (du)':''}</h2>${m.nick?`<div class="nkn">«${esc(m.nick)}»</div>`:''}<p>${bs.length} ${bs.length===1?'märke':'märken'} · ${esc(rankOf(bs.length))}${m.board?' · Har alla 12 poster i styrelsen':''}</p></div>`;
+  $('pHead').innerHTML=`${av(m.id,'big')}<div><h2>${esc(m.name)}${m.id===uid?' (du)':''}</h2>${m.nick?`<div class="nkn">«${esc(m.nick)}»</div>`:''}<p>${bs.length} ${bs.length===1?'märke':'märken'} · ${esc(rankOf(bs.length))}${m.board?' · Har alla 12 poster i styrelsen':''}</p></div>`;
   $('pBand').innerHTML=bs.length?bs.map(x=>`<button class="pb" data-id="${esc(x.b.id)}">${badge(x.b)}<span><b>${esc(x.b.n)}</b><br>${x.aw?'Tilldelat av styrelsen':'Tog själv'} ${esc(day(x.at))}</span></button>`).join(''):`<p class="empty" style="grid-column:1/-1">Inga märken än. Nominera ${esc(m.name)}!</p>`;
   $('pNom').hidden=false;$('pNom').textContent='Nominera '+m.name;
   const hist=[...props(),...noms()].filter(x=>x.u===m.id||x.to===m.id).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,40);
@@ -459,6 +462,7 @@ document.addEventListener('click',async e=>{
     if(m.id===uid&&!confirm2('Din nuvarande länk slutar fungera på andra enheter. Fortsätt?',ln))return;
     if(m.id!==uid&&!confirm2('Den gamla länken till '+m.name+' slutar fungera. Fortsätt?',ln))return;
     const r=await act('members/'+m.id+'/link',{});if(r)showLink(m.name,r.link);return}
+  const prm=e.target.closest('[data-prm]');if(prm){const m=mem(+prm.dataset.prm);if(!m||!confirm2('Ta bort bilden för '+m.name+'?',prm))return;await act('members/'+m.id+'/photo-remove',{},'Bilden är borttagen.');return}
   const rm=e.target.closest('[data-rm]');if(rm){const m=mem(+rm.dataset.rm);if(!m||!confirm2('Ta bort '+m.name+' och alla hens märken?',rm))return;await act('members/'+m.id+'/remove',{},m.name+' är borttagen.');return}
   const ic=e.target.closest('[data-ic]');if(ic){$('pI').value=ic.dataset.ic;prevP();return}
   const pl=e.target.closest('[data-pal]');if(pl){$('pP').value=pl.dataset.pal;prevP();return}
@@ -483,6 +487,19 @@ $('dTake').addEventListener('click',async()=>{
   const s=$('dBadge').firstChild;s.classList.remove('pop');void s.getBoundingClientRect();s.classList.add('pop');
   confetti(byId(id).c);
 });
+async function shrink(file){
+  let img;
+  try{img=await createImageBitmap(file,{imageOrientation:'from-image'})}
+  catch(e){img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)})}
+  const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,s=Math.min(w,h),Z=320;
+  const c=document.createElement('canvas');c.width=c.height=Z;
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,Z,Z);g.drawImage(img,(w-s)/2,(h-s)/2,s,s,0,0,Z,Z);
+  return c.toDataURL('image/jpeg',.85).split(',')[1];
+}
+$('photoIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('Laddar upp …');
+  let d;try{d=await shrink(f)}catch(err){toast('Kunde inte läsa bilden. Prova en annan.');return}
+  await act('photo',{data:d},'Profilbilden är sparad!')});
+$('photoRm').addEventListener('click',e=>{if(confirm2('Ta bort din profilbild?',e.currentTarget))act('photo/remove',{},'Bilden är borttagen.')});
 $('dUndo').addEventListener('click',()=>act('unearn',{badge:open}));
 $('dNom').addEventListener('click',()=>{const id=open;closeDlg();location.hash='#styrelsen';$('nB').value=id;prevN();setTimeout(()=>$('nForm').scrollIntoView({behavior:'smooth',block:'start'}),50)});
 $('pForm').addEventListener('submit',async e=>{
