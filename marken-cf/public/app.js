@@ -400,7 +400,7 @@ function render(){
   const mine=mineList().sort((a,b)=>at(a.id)-at(b.id));
   $('band').innerHTML=mine.length?mine.map(b=>`<button data-id="${esc(b.id)}" title="${esc(b.n)}">${badge(b)}</button>`).join(''):`<p class="empty" style="grid-column:1/-1">Ditt band är tomt än så länge.<br>Satte du på dig strumporna i fel ordning i dag? Börja där!</p>`;
   $('minaTxt').textContent=mine.length?`Du har ${mine.length} av ${B.length} pinnar.`:'Här syns pinnarna du har tagit.';
-  renderTop();renderBoard();renderGang();if(pid!=null)renderPerson();
+  renderTop();renderBoard();renderGang();if(pid!=null)renderPerson();if(caseKey)renderCase();
   if(open)renderDlg();
 }
 
@@ -422,7 +422,7 @@ function itemHtml(x,acts){
   const txt=x.kind==='p'
     ?`<b>Förslag: ${esc(x.n)}</b> ${st}<p>"${esc(x.d)}" · föreslaget av ${whoH(x.u)}</p>`
     :`<b>${whoH(x.to)} nominerad till ${esc(b.n)}</b> ${st}<p>${x.why?`"${esc(x.why)}" · `:''}nominerad av ${whoH(x.u)}</p>`;
-  return `<div class="item">${badge(b)}<div>${txt}</div>${acts&&x.status==='pending'?`<div class="acts"><button class="ok" data-dec="${x.key}" data-ok="1">Bevilja</button><button class="no" data-dec="${x.key}" data-ok="0">Avslå</button></div>`:'<div></div>'}</div>`;
+  return `<div class="item" data-case="${x.key}" role="button" tabindex="0">${badge(b)}<div>${txt}<div class="more">Tryck för förklaring</div></div>${acts&&x.status==='pending'?`<div class="acts"><button class="ok" data-dec="${x.key}" data-ok="1">Bevilja</button><button class="no" data-dec="${x.key}" data-ok="0">Avslå</button></div>`:'<div></div>'}</div>`;
 }
 function renderBoard(){
   const bm=S.members.find(m=>m.board);
@@ -484,6 +484,40 @@ function renderPerson(){
   $('pHist').innerHTML=hist.length?hist.map(x=>itemHtml(x,false)).join(''):'<p>Inga nomineringar eller förslag än.</p>';
 }
 
+// ---------- Ärendeförklaring ----------
+let caseKey=null;
+function openCase(key){caseKey=key;renderCase();$('cov').hidden=false;$('cX').focus()}
+function closeCase(){caseKey=null;$('cov').hidden=true}
+function renderCase(){
+  if(!caseKey||!S)return;
+  const x=[...props(),...noms()].find(i=>i.key===caseKey);if(!x){closeCase();return}
+  const pend=x.status==='pending';
+  const st=x.status==='ok'?'Beviljat '+day(x.dat):x.status==='no'?'Avslaget '+day(x.dat):'Väntar på styrelsens beslut';
+  const row=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  let facts='',hint='';
+  if(x.kind==='n'){
+    const b=byId(x.badge);if(!b){closeCase();return}
+    $('cBadge').innerHTML=badge(b);$('cKind').textContent='Nominering · '+b.k;
+    $('cTitle').textContent=b.n;$('cDesc').textContent=b.d;
+    const has=badgesOf(x.to).find(y=>y.b.id===b.id&&!(y.aw&&y.aw.id===x.id));
+    const others=S.members.filter(m=>m.id!==x.to&&badgesOf(m.id).some(y=>y.b.id===b.id)).length;
+    facts=row('Nominerad',whoH(x.to))+row('Nominerad av',whoH(x.u)+' · '+esc(day(x.at)))+row('Motivering',x.why?'"'+esc(x.why)+'"':'<i>Ingen motivering</i>')
+      +row('Har den redan',has?(has.aw?'Ja, tilldelad '+esc(day(has.at)):'Ja, tog den själv '+esc(day(has.at))):'Nej')
+      +row('Andra som har den',others?others+(others===1?' person':' personer'):'Ingen än')+row('Status',esc(st));
+    hint=pend?'Beviljar du får '+esc(mem(x.to)?.name||'personen')+' pinnen med texten "Tilldelad av styrelsen" och motiveringen. Den kan inte lämnas tillbaka.':'';
+  }else{
+    $('cBadge').innerHTML=badge({n:x.n,s:str(x.s,10).toUpperCase(),sh:x.sh,i:x.i,c:P[x.p]});$('cKind').textContent='Förslag på ny pinne · '+x.k;
+    $('cTitle').textContent=x.n;$('cDesc').textContent=x.d;
+    const same=B.find(b=>b.n.toLowerCase()===String(x.n).toLowerCase());
+    facts=row('Föreslagen av',whoH(x.u)+' · '+esc(day(x.at)))+row('Kategori',esc(x.k))+row('Bandtext',esc(str(x.s,10).toUpperCase()))
+      +(same?row('Obs','Det finns redan en pinne som heter '+esc(same.n)):'')+row('Status',esc(st));
+    hint=pend?'Beviljar du blir det en ny pinne som alla kan ta eller nomineras till. Den hamnar i kategorin '+esc(x.k)+'.':'';
+  }
+  $('cFacts').innerHTML=facts;
+  $('cHint').innerHTML=hint;$('cHint').hidden=!hint;
+  $('cActs').innerHTML=isBoard&&pend?`<button class="take" data-dec="${x.key}" data-ok="1">Bevilja</button><button class="alt" data-dec="${x.key}" data-ok="0">Avslå</button>`:'';
+}
+
 // ---------- Länkar ----------
 function showLink(name,url){
   $('linkWho').textContent='Personlig länk till '+name;$('linkUrl').value=url;$('linkBox').hidden=false;
@@ -498,8 +532,11 @@ document.addEventListener('click',async e=>{
     const key=dec.dataset.dec,ok=dec.dataset.ok==='1',x=[...props(),...noms()].find(i=>i.key===key);if(!x)return;
     dec.disabled=true;
     const r=await act('decide',{kind:x.kind,id:x.id,ok},ok?(x.kind==='p'?'Styrelsen har antagit en ny pinne!':'Styrelsen har delat ut en pinne!'):'Styrelsen har avslagit ärendet.');
+    if(r)closeCase();
     if(r&&ok)confetti(x.kind==='p'?P[x.p]||P.blue:byId(x.badge)?.c||P.blue);
     return}
+  const cs=e.target.closest('[data-case]');if(cs&&!e.target.closest('.dlg')){openCase(cs.dataset.case);return}
+  if(e.target.id==='cov'||e.target.id==='cX'){closeCase();return}
   const ln=e.target.closest('[data-link]');if(ln){const m=mem(+ln.dataset.link);if(!m)return;
     if(m.id===uid&&!confirm2('Din nuvarande länk slutar fungera på andra enheter. Fortsätt?',ln))return;
     if(m.id!==uid&&!confirm2('Den gamla länken till '+m.name+' slutar fungera. Fortsätt?',ln))return;
@@ -513,7 +550,7 @@ document.addEventListener('click',async e=>{
 });
 // Tvåstegsbekräftelse på knappen (confirm() kan vara blockerat i vissa appar)
 function confirm2(msg,btn){if(btn.dataset.sure)return true;btn.dataset.sure='1';const t=btn.textContent;btn.textContent='Säker? Tryck igen';toast(msg);setTimeout(()=>{delete btn.dataset.sure;btn.textContent=t},4000);return false}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open)closeDlg();if(e.key==='Enter'&&e.target.dataset?.person){e.target.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('cov').hidden)closeCase();else if(open)closeDlg()}if(e.key==='Enter'&&e.target.dataset?.case){e.target.click()}if(e.key==='Enter'&&e.target.dataset?.person){e.target.click()}});
 $('pBack').addEventListener('click',()=>{location.hash=prevHash&&!prevHash.startsWith('#p-')?prevHash:'#ganget'});
 $('pNom').addEventListener('click',()=>{const id=pid;location.hash='#styrelsen';setTimeout(()=>{$('nTo').value=String(id);$('nForm').scrollIntoView({behavior:'smooth',block:'start'})},60)});
 $('q').addEventListener('input',render);

@@ -311,6 +311,24 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 18px 40px}
   <div class="btns"><button class="take" id="dTake">Det har hänt mig!</button><button class="alt" id="dNom">Nominera någon</button></div>
   <button class="undo" id="dUndo" hidden>Lämna tillbaka pinnen</button>
 </div></div>
+<style>
+.item[data-case]{cursor:pointer}.item[data-case]:hover{outline:2px solid var(--sun)}
+.more{font-size:13px;font-weight:800;color:var(--tom)}
+.facts{display:grid;gap:8px;text-align:left;margin:0 0 18px}
+.facts div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:15px}
+.facts dt{font-weight:800;color:var(--soft)}.facts dd{margin:0}
+.hint{font-size:14px;color:var(--soft);margin:-6px 0 16px}
+</style>
+<div class="ov" id="cov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <button class="x" id="cX" aria-label="Stäng">×</button>
+  <div id="cBadge"></div>
+  <div class="cat" id="cKind"></div>
+  <h2 id="cTitle"></h2>
+  <blockquote id="cDesc"></blockquote>
+  <dl class="facts" id="cFacts"></dl>
+  <p class="hint" id="cHint"></p>
+  <div class="btns" id="cActs"></div>
+</div></div>
 <canvas id="fx"></canvas>
 <div class="toast" id="toast" hidden></div>
 <footer>Pinnar tas på heder och samvete. Styrelsens beslut kan inte överklagas.<br><button id="logout">Logga ut på den här enheten</button></footer>
