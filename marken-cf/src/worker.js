@@ -135,6 +135,14 @@ export class Marken extends DurableObject {
       const f = { n: txt(body.n, 32), s: txt(body.s, 10).toUpperCase(), k: txt(body.k, 20), d: txt(body.d, 160) };
       if (!f.n || !f.s || !f.d || !SHAPES.includes(body.sh) || !okKey(body.i) || !okKey(body.p)) return json({ error: 'fält' }, 400);
       if (this.sql.exec("select count(*) as n from proposals where member_id=? and status='pending'", me.id).one().n >= 20) return json({ error: 'för många' }, 429);
+      if (me.is_board) {
+        // Styrelsens egna förslag antas direkt.
+        this.ctx.storage.transactionSync(() => {
+          this.sql.exec("insert into proposals(member_id,n,s,k,sh,i,p,d,at,status,decided_at) values(?,?,?,?,?,?,?,?,?,'ok',?)", me.id, f.n, f.s, f.k, body.sh, body.i, body.p, f.d, now, now);
+          this.sql.exec('insert into custom(n,s,k,sh,i,p,d,by_member,at) values(?,?,?,?,?,?,?,?,?)', f.n, f.s, f.k, body.sh, body.i, body.p, f.d, me.id, now);
+        });
+        return json({ ok: true, board: true });
+      }
       this.sql.exec('insert into proposals(member_id,n,s,k,sh,i,p,d,at) values(?,?,?,?,?,?,?,?,?)', me.id, f.n, f.s, f.k, body.sh, body.i, body.p, f.d, now);
       return json({ ok: true });
     }

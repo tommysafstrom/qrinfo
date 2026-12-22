@@ -455,6 +455,7 @@ function renderBoard(){
   prevN();renderSuggest();
   $('admin').hidden=!isBoard;
   $('nAward').hidden=!isBoard;
+  $('pGo').textContent=isBoard?'Skapa pinnen direkt':'Skicka till styrelsen';
   if(isBoard)$('members').innerHTML=S.members.map(m=>`<div class="item">${av(m.id)}<div><b>${esc(m.name)}</b>${m.nick?` «${esc(m.nick)}»`:''}${m.board?' <span class="st y">Styrelsen</span>':''}<p>${(S.earned.filter(e=>e.m===m.id).length)} pinnar tagna</p></div><div class="acts"><button class="no" data-link="${m.id}">Ny länk</button>${m.photo?`<button class="no" data-prm="${m.id}">Ta bort bild</button>`:''}${m.id===uid?'':`<button class="no" data-rm="${m.id}">Ta bort</button>`}</div></div>`).join('');
 }
 function prevP(){
@@ -636,7 +637,8 @@ $('pForm').addEventListener('submit',async e=>{
   const n=$('pN').value.trim(),s=$('pS').value.trim(),d=$('pD').value.trim();
   if(!n||!s||!d){toast('Fyll i namn, bandtext och vad man ska ha gjort.');return}
   $('pGo').disabled=true;
-  if(await act('propose',{n,s,k:$('pK').value,sh:$('pSh').value,i:$('pI').value,p:$('pP').value,d},'Förslaget ligger nu hos styrelsen!')){['pN','pS','pD'].forEach(i=>$(i).value='');prevP()}
+  const pr=await act('propose',{n,s,k:$('pK').value,sh:$('pSh').value,i:$('pI').value,p:$('pP').value,d});
+  if(pr){toast(pr.board?'Den nya pinnen '+n+' finns nu bland Alla pinnar!':'Förslaget ligger nu hos styrelsen!');if(pr.board)confetti(P[$('pP').value]||P.blue);['pN','pS','pD'].forEach(i=>$(i).value='');prevP()}
   $('pGo').disabled=false;
 });
 $('nForm').addEventListener('submit',async e=>{
