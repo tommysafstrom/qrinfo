@@ -84,6 +84,7 @@ section[hidden]{display:none}
   <a href="#mina" data-t="mina">Mitt pinnband</a>
   <a href="#topp" data-t="topp">Topplista</a>
   <a href="#ganget" data-t="ganget">Gänget</a>
+  <a href="#natverk" data-t="natverk">Nätverket</a>
   <a href="#skapa" data-t="skapa">Skapa pinne</a>
   <a href="#styrelsen" data-t="styrelsen">Styrelsen <i id="inboxN"></i></a>
 </div></nav>
@@ -223,6 +224,28 @@ h3.ttl{font-size:26px;margin-bottom:12px}
   <div class="sugg" id="pSugg"></div>
   <h3 class="ttl" style="margin-top:28px">Historik</h3>
   <div class="items" id="pHist"></div>
+</section>
+
+<style>
+.gtools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.gtools button{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:800}
+.gtools button[aria-pressed=true]{background:var(--tom);border-color:var(--tom);color:#fff}
+.graphbox{background:var(--card);border-radius:24px;box-shadow:0 2px 0 var(--line);padding:8px;overflow:hidden}
+.graphbox svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.graphbox .node{cursor:pointer}
+.graphbox text{font-family:Fredoka,Nunito,sans-serif;font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round;fill:var(--ink)}
+.gpanel{margin-top:16px;display:grid;gap:10px}
+.gpanel h3{font-size:22px}
+.glist{display:grid;gap:8px}
+.gl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:10px 14px;box-shadow:0 2px 0 var(--line)}
+.gl b{font-family:Fredoka;font-size:20px;color:var(--tom)}
+.gl .bar{height:8px;border-radius:4px;background:var(--tom);margin-top:6px}
+</style>
+<section id="natverk" class="wrap" hidden>
+  <div class="sh"><div><h2>Nätverket</h2><p>Vem har nominerat vem? Pilarna går från den som nominerade. Tjockare pil betyder fler nomineringar. Tryck på någon för att se bara deras pilar.</p></div></div>
+  <div class="gtools" id="gtools"><button data-gf="all" aria-pressed="true">Alla nomineringar</button><button data-gf="ok" aria-pressed="false">Bara beviljade</button></div>
+  <div class="graphbox" id="graph"></div>
+  <div class="gpanel" id="gpanel"></div>
 </section>
 
 <section id="skapa" class="wrap" hidden>

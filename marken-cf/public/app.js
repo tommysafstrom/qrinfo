@@ -426,7 +426,7 @@ function render(){
   const mine=mineList().sort((a,b)=>at(a.id)-at(b.id));
   $('band').innerHTML=mine.length?mine.map(b=>`<button data-id="${esc(b.id)}" title="${esc(b.n)}">${badge(b)}</button>`).join(''):`<p class="empty" style="grid-column:1/-1">Ditt band är tomt än så länge.<br>Satte du på dig strumporna i fel ordning i dag? Börja där!</p>`;
   $('minaTxt').textContent=mine.length?`Du har ${mine.length} av ${B.length} pinnar.`:'Här syns pinnarna du har tagit.';
-  renderTop();renderBoard();renderGang();if(pid!=null)renderPerson();if(caseKey)renderCase();
+  renderTop();renderBoard();renderGang();if(!$('natverk').hidden)renderGraph();if(pid!=null)renderPerson();if(caseKey)renderCase();
   if(open)renderDlg();
 }
 
@@ -579,6 +579,61 @@ function renderCase(){
   $('cActs').innerHTML=isBoard&&pend?`<button class="take" data-dec="${x.key}" data-ok="1">Bevilja</button><button class="alt" data-dec="${x.key}" data-ok="0">Avslå</button>`:'';
 }
 
+// ---------- Nätverksgraf ----------
+let gSel=null,gFilt='all';
+function edgesNow(){
+  const m=new Map();
+  S.nominations.filter(x=>gFilt==='ok'?x.status==='ok':x.status!=='no').forEach(x=>{
+    if(!mem(x.u)||!mem(x.to))return;const k=x.u+'>'+x.to;m.set(k,(m.get(k)||0)+1)});
+  return [...m].map(([k,n])=>{const [a,b]=k.split('>').map(Number);return {a,b,n}});
+}
+function renderGraph(){
+  if(!S)return;
+  const box=$('graph'),W=Math.max(300,box.clientWidth-16),H=Math.round(Math.min(W,620)*.92);
+  const ms=[...S.members].sort((a,b)=>a.id-b.id),N=ms.length;
+  const cx=W/2,cy=H/2,R=Math.min(W,H)/2-Math.max(46,W*.09),r=Math.max(17,Math.min(30,W/16));
+  const pos={};ms.forEach((m,i)=>{const t=-Math.PI/2+i*2*Math.PI/Math.max(N,1);pos[m.id]=N===1?[cx,cy]:[cx+R*Math.cos(t),cy+R*Math.sin(t)]});
+  const E=edgesNow(),mx=Math.max(1,...E.map(e=>e.n));
+  const on=e=>gSel==null||e.a===gSel||e.b===gSel;
+  const f=v=>v.toFixed(1);
+  let ed='',lb='';
+  for(const e of E){
+    const w=1.6+7*Math.sqrt(e.n/mx),op=on(e)?.85:.08,col=gSel!=null&&e.a===gSel?'#16a34a':'#ff5b35';
+    if(e.a===e.b){const [x,y]=pos[e.a];ed+=`<path d="M${f(x-r*.5)} ${f(y-r*.9)}C${f(x-r*1.6)} ${f(y-r*2.8)} ${f(x+r*1.6)} ${f(y-r*2.8)} ${f(x+r*.5)} ${f(y-r*.9)}" fill="none" stroke="${col}" stroke-width="${f(w)}" opacity="${op}" marker-end="url(#ah${col.slice(1)})"/>`;continue}
+    const [x1,y1]=pos[e.a],[x2,y2]=pos[e.b],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,k=L*.16;
+    const qx=(x1+x2)/2+nx*k,qy=(y1+y2)/2+ny*k;
+    const sh=(x,y,px,py,d)=>{const vx=px-x,vy=py-y,l=Math.hypot(vx,vy)||1;return [x+vx/l*d,y+vy/l*d]};
+    const [sx,sy]=sh(x1,y1,qx,qy,r+3),[tx,ty]=sh(x2,y2,qx,qy,r+5+w*1.2);
+    ed+=`<path d="M${f(sx)} ${f(sy)}Q${f(qx)} ${f(qy)} ${f(tx)} ${f(ty)}" fill="none" stroke="${col}" stroke-width="${f(w)}" stroke-linecap="round" opacity="${op}" marker-end="url(#ah${col.slice(1)})"/>`;
+    if(e.n>1&&on(e)){const mxp=(sx+2*qx+tx)/4,myp=(sy+2*qy+ty)/4;lb+=`<g><circle cx="${f(mxp)}" cy="${f(myp)}" r="10" fill="${col}"/><text x="${f(mxp)}" y="${f(myp+4)}" text-anchor="middle" font-size="12" style="fill:#fff;stroke:none">${e.n}</text></g>`}
+  }
+  let nd='';
+  for(const m of ms){
+    const [x,y]=pos[m.id],dim=gSel!=null&&gSel!==m.id&&!E.some(e=>(e.a===gSel&&e.b===m.id)||(e.b===gSel&&e.a===m.id));
+    const l=esc(((m.name||'?')[0]||'?').toUpperCase()),sel=gSel===m.id;
+    nd+=`<g class="node" data-node="${m.id}" opacity="${dim?.3:1}" role="button" aria-label="${esc(m.name)}"><circle cx="${f(x)}" cy="${f(y)}" r="${f(r+3)}" fill="${sel?'#ff5b35':m.board?'#ffcf3a':'#1b1830'}"/>`
+      +(m.photo?`<clipPath id="gc${m.id}"><circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}"/></clipPath><image href="api/photo/${m.id}?v=${m.photo}" x="${f(x-r)}" y="${f(y-r)}" width="${f(2*r)}" height="${f(2*r)}" clip-path="url(#gc${m.id})" preserveAspectRatio="xMidYMid slice"/>`
+              :`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="#ffcf3a"/><text x="${f(x)}" y="${f(y+r*.38)}" text-anchor="middle" font-size="${f(r*1.05)}" style="fill:#1b1830;stroke:none">${l}</text>`)
+      +`<text x="${f(x)}" y="${f(y+r+18)}" text-anchor="middle" font-size="14">${esc(m.name)}</text></g>`;
+  }
+  const mk=c=>`<marker id="ah${c}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#${c}"/></marker>`;
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graf över nomineringar"><defs>${mk('ff5b35')}${mk('16a34a')}</defs>${ed}${lb}${nd}</svg>`;
+  // Panel
+  const P2=$('gpanel'),row=(id,n,max)=>`<div class="gl"><div>${whoH(id)}<div class="bar" style="width:${Math.max(6,100*n/max)}%"></div></div><b>${n}</b></div>`;
+  if(!E.length){P2.innerHTML='<p>Inga nomineringar än. Bli först med att nominera någon!</p>';return}
+  if(gSel!=null&&mem(gSel)){
+    const out=E.filter(e=>e.a===gSel).sort((a,b)=>b.n-a.n),inn=E.filter(e=>e.b===gSel).sort((a,b)=>b.n-a.n);
+    const mo=Math.max(1,...out.map(e=>e.n),...inn.map(e=>e.n)),nm=esc(mem(gSel).name);
+    P2.innerHTML=`<p style="margin:0;color:var(--soft)"><b style="color:#16a34a">Grön pil:</b> ${nm} nominerade. <b style="color:#ff5b35">Orange pil:</b> någon nominerade ${nm}.</p><h3>${nm} har nominerat</h3><div class="glist">${out.length?out.map(e=>row(e.b,e.n,mo)).join(''):'<p>Ingen än.</p>'}</div><h3>${nm} har nominerats av</h3><div class="glist">${inn.length?inn.map(e=>row(e.a,e.n,mo)).join(''):'<p>Ingen än.</p>'}</div><button class="back" data-node="${gSel}">Visa alla igen</button>`;
+  }else{
+    const by={},to={};E.forEach(e=>{by[e.a]=(by[e.a]||0)+e.n;to[e.b]=(to[e.b]||0)+e.n});
+    const top=o=>Object.entries(o).map(([id,n])=>[+id,n]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    const mb=Math.max(1,...Object.values(by)),mt=Math.max(1,...Object.values(to));
+    P2.innerHTML=`<h3>Flitigast att nominera</h3><div class="glist">${top(by).map(([id,n])=>row(id,n,mb)).join('')}</div><h3>Oftast nominerad</h3><div class="glist">${top(to).map(([id,n])=>row(id,n,mt)).join('')}</div>`;
+  }
+}
+const gro=new ResizeObserver(()=>{if(!$('natverk').hidden)renderGraph()});gro.observe($('graph'));
+
 // ---------- Länkar ----------
 function showLink(name,url){
   $('linkWho').textContent='Personlig länk till '+name;$('linkUrl').value=url;$('linkBox').hidden=false;
@@ -588,6 +643,9 @@ function showLink(name,url){
 // ---------- Händelser ----------
 document.addEventListener('click',async e=>{
   const pr=e.target.closest('[data-person]');if(pr&&!e.target.closest('.dlg')){prevHash=location.hash||'#topp';location.hash='#p-'+pr.dataset.person;return}
+  const gn=e.target.closest('[data-node]');if(gn){gSel=gSel===+gn.dataset.node?null:+gn.dataset.node;renderGraph();return}
+  const gf=e.target.closest('[data-gf]');if(gf){gFilt=gf.dataset.gf;document.querySelectorAll('[data-gf]').forEach(b=>b.setAttribute('aria-pressed',b===gf));renderGraph();return}
+  if(e.target.closest('#graph svg')&&!gn&&gSel!=null){gSel=null;renderGraph();return}
   const k=e.target.closest('[data-k]');if(k){filt=k.dataset.k;render();return}
   const dec=e.target.closest('[data-dec]');if(dec){
     const key=dec.dataset.dec,ok=dec.dataset.ok==='1',x=[...props(),...noms()].find(i=>i.key===key);if(!x)return;
@@ -686,11 +744,12 @@ $('linkShare').addEventListener('click',async()=>{try{await navigator.share({tit
 $('logout').addEventListener('click',async()=>{try{await fetch(API+'logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})}catch(e){}location.reload()});
 
 // ---------- Flikar ----------
-const TABS=['alla','mina','topp','ganget','skapa','styrelsen'];
+const TABS=['alla','mina','topp','ganget','natverk','skapa','styrelsen'];
 function route(){const h=location.hash.slice(1),pm=h.match(/^p-(\d+)$/);pid=pm?+pm[1]:null;
   const t=pm?'person':TABS.includes(h)?h:'alla',nt=pm?'ganget':t;
   [...TABS,'person'].forEach(x=>$(x).hidden=x!==t);
   document.querySelectorAll('nav a').forEach(a=>a.dataset.t===nt?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(t==='natverk')renderGraph();
   if(pm){renderPerson();$('person').scrollIntoView({block:'start'})}}
 addEventListener('hashchange',route);route();
 
