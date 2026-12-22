@@ -401,7 +401,7 @@ function gate(on){$('gate').hidden=!on;document.body.classList.toggle('locked-ou
 const pile=['strumpor','skagg','nasa','kylkaffe','lego'].map(byId);
 const pos=[[2,30,-12],[30,4,6],[58,28,-4],[20,58,10],[56,60,-14]];
 $('pile').innerHTML=pile.map((b,i)=>badge(b).replace('<svg ',`<svg style="left:${pos[i][0]}%;top:${pos[i][1]}%;rotate:${pos[i][2]}deg;animation-delay:${-i*1.1}s" `)).join('');
-$('seats').innerHTML=SEATS.map(s=>`<div class="seat">${badge({n:s[0],s:s[1],sh:'pin',i:s[2],c:P[s[3]]})}<div><h3>${s[0]}</h3><div class="who">Tommy</div><div class="nk"></div></div><p>${s[4]}</p></div>`).join('');
+$('seats').innerHTML=SEATS.map(s=>`<button class="seat2" data-duty="${esc(s[0]+': '+s[4])}" aria-label="${esc(s[0]+'. '+s[4])}">${badge({n:s[0],s:s[1],sh:'pin',i:s[2],c:P[s[3]]})}<span>${s[0]}</span></button>`).join('');
 $('pK').innerHTML=CATS.map(k=>`<option>${k}</option>`).join('');
 $('pIcons').innerHTML=Object.keys(IC).map(k=>`<button type="button" data-ic="${k}" aria-label="${k}" aria-pressed="${k==='coffee'}"><svg viewBox="20 14 60 62">${IC[k]('#1b1830','#ff5b35')}</svg></button>`).join('');
 $('pPal').innerHTML=Object.entries(P).map(([k,c])=>`<button type="button" data-pal="${k}" aria-label="Färg ${k}" aria-pressed="${k==='brown'}" style="background:${c[0]};border-color:${c[5]}"></button>`).join('');
@@ -646,6 +646,7 @@ document.addEventListener('click',async e=>{
   const gn=e.target.closest('[data-node]');if(gn){gSel=gSel===+gn.dataset.node?null:+gn.dataset.node;renderGraph();return}
   const gf=e.target.closest('[data-gf]');if(gf){gFilt=gf.dataset.gf;document.querySelectorAll('[data-gf]').forEach(b=>b.setAttribute('aria-pressed',b===gf));renderGraph();return}
   if(e.target.closest('#graph svg')&&!gn&&gSel!=null){gSel=null;renderGraph();return}
+  const dt=e.target.closest('[data-duty]');if(dt){toast(dt.dataset.duty);return}
   const k=e.target.closest('[data-k]');if(k){filt=k.dataset.k;render();return}
   const dec=e.target.closest('[data-dec]');if(dec){
     const key=dec.dataset.dec,ok=dec.dataset.ok==='1',x=[...props(),...noms()].find(i=>i.key===key);if(!x)return;

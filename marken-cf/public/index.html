@@ -152,6 +152,11 @@ input,select,textarea{font:inherit;font-size:16px;border:2px solid var(--line);b
 .stats div{background:#2b2750;border-radius:14px;padding:8px 14px}
 .stats b{font-family:Fredoka;font-size:22px;color:var(--sun);margin-right:6px}
 .seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.stats{gap:6px!important;margin-bottom:14px!important}.stats div{padding:4px 10px!important;font-size:13px}.stats b{font-size:16px!important;margin-right:4px!important}
+.seats{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;gap:8px!important}
+.seat2{border:0;background:#2b2750;color:#fff;border-radius:14px;padding:8px 4px;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:800;line-height:1.15;text-align:center;min-height:44px}
+.seat2 .bd{width:40px}
+.seat2:active{background:#3a3570}
 .seat{background:#2b2750;border-radius:18px;padding:14px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center}
 .seat .bd{width:56px}
 .seat h3{font-size:16px;font-weight:600}
@@ -299,7 +304,7 @@ h3.ttl{font-size:26px;margin-bottom:12px}
     </style>
     <div class="leader" id="leader"></div>
     <div class="stats"><div><b>1</b>ledamot</div><div><b>12</b>poster</div><div><b>100 %</b>närvaro</div><div><b>Alltid</b>beslutsför</div></div>
-    <div class="seatsT">Hans tolv poster</div>
+    <div class="seatsT">Hans tolv poster <small style="font-size:14px;opacity:.7">(tryck för arbetsbeskrivning)</small></div>
     <div class="seats" id="seats"></div>
   </div>
 
