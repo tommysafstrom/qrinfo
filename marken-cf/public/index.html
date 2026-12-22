@@ -84,6 +84,7 @@ section[hidden]{display:none}
   <a href="#mina" data-t="mina">Mitt pinnband</a>
   <a href="#topp" data-t="topp">Topplista</a>
   <a href="#ganget" data-t="ganget">Gänget</a>
+  <a href="#skapa" data-t="skapa">Skapa pinne</a>
   <a href="#styrelsen" data-t="styrelsen">Styrelsen <i id="inboxN"></i></a>
 </div></nav>
 
@@ -224,6 +225,28 @@ h3.ttl{font-size:26px;margin-bottom:12px}
   <div class="items" id="pHist"></div>
 </section>
 
+<section id="skapa" class="wrap" hidden>
+  <div class="sh"><div><h2>Skapa pinne</h2><p id="skapaTxt">Hitta på en egen pinne. Styrelsen beslutar om den blir en riktig pinne.</p></div></div>
+  <div style="max-width:640px">
+    <form class="form" id="pForm">
+      <h3 id="pFormT">Föreslå en ny pinne</h3>
+      <div class="prev"><div id="pPrev"></div><p>Så här ser pinnen ut. Styrelsen beslutar om den ska bli en riktig pinne.</p></div>
+      <label>Pinnens namn<input id="pN" maxlength="32" placeholder="Till exempel Kaffekopparnas kung" required></label>
+      <div class="two">
+        <label>Text på bandet<input id="pS" maxlength="10" placeholder="KAFFE" required></label>
+        <label>Kategori<select id="pK"></select></label>
+      </div>
+      <label>Vad ska man ha gjort?<textarea id="pD" rows="2" maxlength="160" placeholder="Drack fem koppar kaffe före lunch." required></textarea></label>
+      <label>Form<select id="pSh"><option value="round">Rund</option><option value="shield">Sköld</option><option value="pin">Pin med guldkant</option><option value="flag">Flagga</option><option value="rosette">Rosett</option><option value="blob">Klump</option></select></label>
+      <div><b style="font-size:14px">Motiv</b><div class="picker" id="pIcons"></div><input type="hidden" id="pI" value="coffee"></div>
+      <div><b style="font-size:14px">Färger</b><div class="sw" id="pPal"></div><input type="hidden" id="pP" value="brown"></div>
+      <button class="go" id="pGo">Skicka till styrelsen</button>
+    </form>
+  </div>
+  <h3 class="ttl" style="margin-top:32px">Dina förslag</h3>
+  <div class="items" id="myProps"></div>
+</section>
+
 <section id="styrelsen" class="wrap" hidden>
   <style>
   .auto{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border-radius:22px;padding:16px 18px;box-shadow:0 2px 0 var(--line);margin-bottom:22px}
@@ -277,20 +300,6 @@ h3.ttl{font-size:26px;margin-bottom:12px}
   </div>
 
   <div class="cols">
-    <form class="form" id="pForm">
-      <h3>Föreslå en ny pinne</h3>
-      <div class="prev"><div id="pPrev"></div><p>Så här ser pinnen ut. Styrelsen beslutar om den ska bli en riktig pinne.</p></div>
-      <label>Pinnens namn<input id="pN" maxlength="32" placeholder="Till exempel Kaffekopparnas kung" required></label>
-      <div class="two">
-        <label>Text på bandet<input id="pS" maxlength="10" placeholder="KAFFE" required></label>
-        <label>Kategori<select id="pK"></select></label>
-      </div>
-      <label>Vad ska man ha gjort?<textarea id="pD" rows="2" maxlength="160" placeholder="Drack fem koppar kaffe före lunch." required></textarea></label>
-      <label>Form<select id="pSh"><option value="round">Rund</option><option value="shield">Sköld</option><option value="pin">Pin med guldkant</option><option value="flag">Flagga</option><option value="rosette">Rosett</option><option value="blob">Klump</option></select></label>
-      <div><b style="font-size:14px">Motiv</b><div class="picker" id="pIcons"></div><input type="hidden" id="pI" value="coffee"></div>
-      <div><b style="font-size:14px">Färger</b><div class="sw" id="pPal"></div><input type="hidden" id="pP" value="brown"></div>
-      <button class="go" id="pGo">Skicka till styrelsen</button>
-    </form>
 
     <form class="form" id="nForm">
       <h3>Nominera någon</h3>

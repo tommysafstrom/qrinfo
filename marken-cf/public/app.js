@@ -92,6 +92,7 @@ kameran|Kameran var på|KAMERA|Teknik|o|camera|night|Upptäckte att kameran var 
 omstart|Har du startat om?|OMSTART|Teknik|s|robot|teal|Löste ett datorproblem genom att starta om.
 usb|USB-vändaren|USB|Teknik|r|code|cobalt|Vände USB-sladden tre gånger innan den passade.
 morkt|Skärmzombien|SKÄRM|Teknik|f|phone|purple|Tittade upp från mobilen och det hade blivit mörkt ute.
+tiktiktok|Tik-tik-tok|TIK-TIK-TOK|Teknik|o|reel|pink|Skulle bara kolla en kort video. Tittade upp en timme senare.
 namnet|Namnglömmaren|NAMNET?|Socialt|r|speech|amber|Glömde namnet på någon du precis hälsat på.
 kramhand|Kram eller handslag|KRAM?|Socialt|s|heart|pink|Gick fram för en kram när den andra sträckte fram handen.
 korridor|Korridordansen|DANSEN|Socialt|o|shoe|teal|Gick åt samma håll som någon annan tre gånger i rad.
@@ -306,6 +307,7 @@ const IC={
  eye:(a,b)=>`<path d="M14 46q36-32 72 0q-36 32-72 0z" fill="#fff" stroke="${a}" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="46" r="12" fill="${a}"/><circle cx="50" cy="46" r="5.5" fill="#1f2937"/><circle cx="54" cy="42" r="2.5" fill="#fff"/>`,
  snail:(a,b)=>`<path d="M16 66q2-6 10-6h46q8 0 10 6z" fill="${b}"/><path d="M24 62q-6-12 0-18" stroke="${b}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M22 44l-5-10M26 44l3-10" stroke="${b}" stroke-width="2.5" stroke-linecap="round"/><circle cx="54" cy="42" r="18" fill="${a}"/><path d="M54 42m-3 0a3 3 0 1 1 6 0a7 7 0 1 1-13 0a11 11 0 1 1 21 0" stroke="#fff" stroke-width="3" fill="none" opacity=".75" stroke-linecap="round"/>`,
  sleepy:(a,b)=>`<circle cx="46" cy="50" r="23" fill="#ffe0c2"/><path d="M24 44q0-24 24-24 18 0 22 14z" fill="${b}"/><circle cx="72" cy="36" r="5" fill="#fff"/><path d="M33 50q5 4 10 0M51 50q5 4 10 0" stroke="#1f2937" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="33" cy="58" r="4.5" fill="${a}" opacity=".75"/><circle cx="61" cy="58" r="4.5" fill="${a}" opacity=".75"/><path d="M42 63q5 3 10 0" stroke="#1f2937" stroke-width="2.5" fill="none" stroke-linecap="round"/><text x="74" y="64" font-size="15" font-weight="700" font-family="Fredoka,sans-serif" fill="${b}">z</text><text x="82" y="54" font-size="10" font-weight="700" font-family="Fredoka,sans-serif" fill="${b}">z</text>`,
+ reel:(a,b)=>`<rect x="32" y="14" width="36" height="62" rx="8" fill="#1f2937"/><rect x="36" y="20" width="28" height="46" rx="3" fill="${a}"/><path d="M45 34v16l13-8z" fill="#fff"/><circle cx="50" cy="71" r="2.2" fill="#6b7280"/><path d="M72 22v14a4 3 0 1 1-2-2.6V24l8-2v10a4 3 0 1 1-2-2.6v-7z" fill="${b}"/><path d="M20 30a5 5 0 0 1 8 0M17 36a10 10 0 0 1 14 0" stroke="${b}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
  banner:(a,b)=>`<path d="M32 16v60" stroke="${b}" stroke-width="4.5" stroke-linecap="round"/><path d="M34 19h38l-8 12 8 12H34z" fill="${a}"/><circle cx="32" cy="15" r="3.5" fill="${b}"/>`
 };
 let U=0;
@@ -456,6 +458,10 @@ function renderBoard(){
   $('admin').hidden=!isBoard;
   $('nAward').hidden=!isBoard;
   $('pGo').textContent=isBoard?'Skapa pinnen direkt':'Skicka till styrelsen';
+  $('skapaTxt').textContent=isBoard?'Hitta på en egen pinne. Pinnar du skapar blir riktiga direkt.':'Hitta på en egen pinne. Styrelsen beslutar om den blir en riktig pinne.';
+  $('pFormT').textContent=isBoard?'Ny pinne':'Ditt förslag';
+  const mp=props().filter(x=>x.u===uid).sort((a,b)=>(b.at||0)-(a.at||0));
+  $('myProps').innerHTML=mp.length?mp.map(x=>itemHtml(x,false)).join(''):'<p>Du har inte föreslagit någon pinne än.</p>';
   if(isBoard)$('members').innerHTML=S.members.map(m=>`<div class="item">${av(m.id)}<div><b>${esc(m.name)}</b>${m.nick?` «${esc(m.nick)}»`:''}${m.board?' <span class="st y">Styrelsen</span>':''}<p>${(S.earned.filter(e=>e.m===m.id).length)} pinnar tagna</p></div><div class="acts"><button class="no" data-link="${m.id}">Ny länk</button>${m.photo?`<button class="no" data-prm="${m.id}">Ta bort bild</button>`:''}${m.id===uid?'':`<button class="no" data-rm="${m.id}">Ta bort</button>`}</div></div>`).join('');
 }
 function prevP(){
@@ -659,7 +665,7 @@ $('linkShare').addEventListener('click',async()=>{try{await navigator.share({tit
 $('logout').addEventListener('click',async()=>{try{await fetch(API+'logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})}catch(e){}location.reload()});
 
 // ---------- Flikar ----------
-const TABS=['alla','mina','topp','ganget','styrelsen'];
+const TABS=['alla','mina','topp','ganget','skapa','styrelsen'];
 function route(){const h=location.hash.slice(1),pm=h.match(/^p-(\d+)$/);pid=pm?+pm[1]:null;
   const t=pm?'person':TABS.includes(h)?h:'alla',nt=pm?'ganget':t;
   [...TABS,'person'].forEach(x=>$(x).hidden=x!==t);
