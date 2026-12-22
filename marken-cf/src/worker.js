@@ -3,6 +3,8 @@
 // Allt under /api/ och /m/ går till en enda Durable Object som äger databasen.
 
 import { DurableObject } from 'cloudflare:workers';
+import MUTA_QR from './muta-qr.jpg';
+const MUTA_NR = '070-540 18 38';
 
 const COOKIE = 'mk';
 const SHAPES = ['round', 'shield', 'pin', 'flag', 'rosette', 'blob'];
@@ -121,8 +123,10 @@ export class Marken extends DurableObject {
         proposals: this.q('select id,member_id as u,n,s,k,sh,i,p,d,status,at,decided_at as dat from proposals order by id desc limit 300'),
         nominations: this.q('select id,member_id as u,to_member as "to",badge,why,status,at,decided_at as dat from nominations order by id desc limit 1000'),
         auto: this.auto(),
+        muta: MUTA_NR,
       });
     }
+    if (req.method === 'GET' && path === 'muta-qr') return new Response(MUTA_QR, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=86400', 'X-Robots-Tag': 'noindex' } });
     const pm = path.match(/^photo\/(\d+)$/);
     if (req.method === 'GET' && pm) {
       const r = this.q('select data from photos where member_id=?', parseInt(pm[1], 10))[0];

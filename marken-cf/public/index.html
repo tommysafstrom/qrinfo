@@ -280,6 +280,23 @@ h3.ttl{font-size:26px;margin-bottom:12px}
     <div class="seats" id="seats"></div>
   </div>
 
+  <style>
+  .muta{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:center;background:var(--card);border:3px dashed #3f8f3a;border-radius:24px;padding:20px;margin-bottom:26px}
+  .muta h3{font-size:28px;margin-bottom:6px}.muta p{margin:6px 0}.muta small{color:var(--soft)}
+  .muta img{width:100%;border-radius:18px;display:block}
+  .muta .nr{font-family:Fredoka;font-size:20px;font-weight:600}
+  @media(max-width:600px){.muta{grid-template-columns:1fr}.muta img{max-width:240px;margin:0 auto}}
+  </style>
+  <div class="muta">
+    <div>
+      <h3>Muta styrelsen</h3>
+      <p>Vill du att din nominering går igenom lite fortare? Styrelsen tar tacksamt emot frivilliga bidrag till fikakassan.</p>
+      <p>Skanna koden med Swish, eller swisha till <span class="nr" id="mutaNr"></span>.</p>
+      <small>Mutor garanterar ingenting. Styrelsens beslut kan fortfarande inte överklagas.</small>
+    </div>
+    <img src="api/muta-qr" alt="Swish-kod för att muta styrelsen" loading="lazy">
+  </div>
+
   <h3 class="ttl" id="inboxTtl">Ärenden att besluta</h3>
   <div class="items" id="inbox"></div>
 

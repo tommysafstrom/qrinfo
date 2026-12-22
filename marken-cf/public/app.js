@@ -171,6 +171,23 @@ felbil|Fel bil|FEL BIL|Udda|s|car|red|Försökte öppna en främlings bil som s�
 drommen|Dubbelvaknaren|DRÖMMEN|Udda|b|moon|night|Drömde att du gick upp, och vaknade sedan på riktigt.
 fickfynd|Fickfyndet|FICKFYND|Udda|o|coin|gold|Hittade pengar i fickan på en gammal jacka.
 duvan|Duvdansen|DUVAN|Udda|r|bird|slate|Gick åt samma håll som en duva i flera meter.
+sexor|Sexornas herre|SEXOR|Spel & tävling|o|dice|crimson|Slog tre sexor i rad.
+valt|Brädvältaren|VÄLT|Spel & tävling|b|meeple|amber|Råkade välta spelbrädet. Helt av misstag, så klart.
+regelbok|Regelboksjuristen|REGLER|Spel & tävling|s|book|slate|Läste högt ur regelboken för att vinna en diskussion.
+regel30|Regelförklararen|30 MIN|Spel & tävling|r|clock|purple|Förklarade reglerna i över en halvtimme innan spelet ens började.
+plusfyra|Plus fyra|+4|Spel & tävling|p|cards|rose|Lade ett plus fyra-kort på din bästa vän.
+bluff|Kortbluffaren|BLUFF|Spel & tävling|o|cards|night|Bluffade dig hela vägen till vinst i ett kortspel.
+omigen|Dålig förlorare|OM IGEN|Spel & tävling|f|meeple|orange|Krävde att få spela om direkt efter att ha förlorat.
+fusk|Misstänkt fusk|FUSK?|Spel & tävling|b|eye|plum|Anklagades för fusk men nekade allt.
+pank|Pank i spelet|PANK|Spel & tävling|r|coin|gold|Var tvungen att sälja allt för att betala hyran i ett brädspel.
+nyborjartur|Nybörjartur|TUR|Spel & tävling|o|star|mint|Vann första gången du spelade ett nytt spel.
+sistplats|Sist men stolt|SIST|Spel & tävling|p|medal|sky|Kom sist i en tävling och var nöjd ändå.
+quiz|Quizgeniet|QUIZ|Spel & tävling|r|bulb|night|Svarade rätt på en fråga som ingen annan kunde.
+charader|Charadkungen|MIM|Spel & tävling|f|speech|teal|Fick laget att gissa rätt utan att säga ett enda ord.
+schackmatt|Schackmatt|MATT|Spel & tävling|s|crown|slate|Gjorde schackmatt på någon.
+tavlingsdjur|Tävlingsdjuret|TÄVLING|Spel & tävling|o|trophy|gold|Gjorde en tävling av något som inte alls var en tävling.
+pusselbit|Sista pusselbiten|PUSSEL|Spel & tävling|r|puzzle|blue|Lade den sista biten i ett stort pussel.
+spelkvall|Spelkvällsvärden|SPELKVÄLL|Spel & tävling|b|dice|lime|Ordnade en spelkväll för gänget.
 `;
 const SHC={r:'round',s:'shield',p:'pin',f:'flag',o:'rosette',b:'blob'};
 const BASE=RAW.trim().split('\n').map(l=>{const [id,n,s,k,sh,i,p,d]=l.split('|');return {id,n,s,k,sh:SHC[sh],i,c:P[p]||P.blue,d}});
@@ -308,6 +325,9 @@ const IC={
  snail:(a,b)=>`<path d="M16 66q2-6 10-6h46q8 0 10 6z" fill="${b}"/><path d="M24 62q-6-12 0-18" stroke="${b}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M22 44l-5-10M26 44l3-10" stroke="${b}" stroke-width="2.5" stroke-linecap="round"/><circle cx="54" cy="42" r="18" fill="${a}"/><path d="M54 42m-3 0a3 3 0 1 1 6 0a7 7 0 1 1-13 0a11 11 0 1 1 21 0" stroke="#fff" stroke-width="3" fill="none" opacity=".75" stroke-linecap="round"/>`,
  sleepy:(a,b)=>`<circle cx="46" cy="50" r="23" fill="#ffe0c2"/><path d="M24 44q0-24 24-24 18 0 22 14z" fill="${b}"/><circle cx="72" cy="36" r="5" fill="#fff"/><path d="M33 50q5 4 10 0M51 50q5 4 10 0" stroke="#1f2937" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="33" cy="58" r="4.5" fill="${a}" opacity=".75"/><circle cx="61" cy="58" r="4.5" fill="${a}" opacity=".75"/><path d="M42 63q5 3 10 0" stroke="#1f2937" stroke-width="2.5" fill="none" stroke-linecap="round"/><text x="74" y="64" font-size="15" font-weight="700" font-family="Fredoka,sans-serif" fill="${b}">z</text><text x="82" y="54" font-size="10" font-weight="700" font-family="Fredoka,sans-serif" fill="${b}">z</text>`,
  reel:(a,b)=>`<rect x="32" y="14" width="36" height="62" rx="8" fill="#1f2937"/><rect x="36" y="20" width="28" height="46" rx="3" fill="${a}"/><path d="M45 34v16l13-8z" fill="#fff"/><circle cx="50" cy="71" r="2.2" fill="#6b7280"/><path d="M72 22v14a4 3 0 1 1-2-2.6V24l8-2v10a4 3 0 1 1-2-2.6v-7z" fill="${b}"/><path d="M20 30a5 5 0 0 1 8 0M17 36a10 10 0 0 1 14 0" stroke="${b}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+ dice:(a,b)=>`<g transform="rotate(-12 42 44)"><rect x="20" y="22" width="42" height="42" rx="9" fill="#fff" stroke="${a}" stroke-width="3.5"/><circle cx="31" cy="33" r="4" fill="${a}"/><circle cx="51" cy="33" r="4" fill="${a}"/><circle cx="41" cy="43" r="4" fill="${a}"/><circle cx="31" cy="53" r="4" fill="${a}"/><circle cx="51" cy="53" r="4" fill="${a}"/></g><g transform="rotate(16 70 60)"><rect x="57" y="47" width="26" height="26" rx="6" fill="${b}"/><circle cx="64" cy="54" r="2.8" fill="#fff"/><circle cx="76" cy="66" r="2.8" fill="#fff"/></g>`,
+ meeple:(a,b)=>`<path d="M50 16a10 10 0 0 1 10 10c0 3-1 6-3 8l19 6c4 1 6 4 6 7s-3 6-7 6h-7l8 19H58l-8-11-8 11H24l8-19h-7c-4 0-7-3-7-6s2-6 6-7l19-6c-2-2-3-5-3-8a10 10 0 0 1 10-10z" fill="${a}"/><circle cx="46" cy="25" r="2" fill="${b}"/><circle cx="54" cy="25" r="2" fill="${b}"/>`,
+ cards:(a,b)=>`<g transform="rotate(-14 40 48)"><rect x="22" y="22" width="32" height="46" rx="5" fill="#fff" stroke="${a}" stroke-width="3"/><path d="M38 50l-7-7a4 4 0 0 1 7-4 4 4 0 0 1 7 4z" fill="${b}"/></g><g transform="rotate(12 60 46)"><rect x="44" y="20" width="32" height="46" rx="5" fill="#fff" stroke="${a}" stroke-width="3"/><path d="M60 33l7 10-7 10-7-10z" fill="${a}"/><text x="48" y="31" font-size="9" font-weight="700" font-family="Fredoka,sans-serif" fill="${a}">A</text></g>`,
  banner:(a,b)=>`<path d="M32 16v60" stroke="${b}" stroke-width="4.5" stroke-linecap="round"/><path d="M34 19h38l-8 12 8 12H34z" fill="${a}"/><circle cx="32" cy="15" r="3.5" fill="${b}"/>`
 };
 let U=0;
@@ -457,6 +477,7 @@ function renderBoard(){
   prevN();renderSuggest();
   $('admin').hidden=!isBoard;
   $('nAward').hidden=!isBoard;
+  $('mutaNr').textContent=S.muta||'';
   $('pGo').textContent=isBoard?'Skapa pinnen direkt':'Skicka till styrelsen';
   $('skapaTxt').textContent=isBoard?'Hitta på en egen pinne. Pinnar du skapar blir riktiga direkt.':'Hitta på en egen pinne. Styrelsen beslutar om den blir en riktig pinne.';
   $('pFormT').textContent=isBoard?'Ny pinne':'Ditt förslag';
