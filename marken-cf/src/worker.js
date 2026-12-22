@@ -15,6 +15,9 @@ const SEED = [
   { name: 'Testbärt', nick: 'Testvargen', hash: '47ed863602bb4c7afbd17f39d1599cc3da250dcef694e165b0d5615247ca7fff', board: 0 },
 ];
 
+// Ny adminlänk till styrelsen när den gamla tappats bort. Bara hashen ligger här.
+const RECOVER = [{ id: '2026-12-22', hash: 'c99811091e71fb5663b48a1bd9d8d9b7cfe0f68096f621de4b8f00dc2194d1d8' }];
+
 const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const genNick = () => NA[rnd(NA.length)] + NB[rnd(NB.length)];
 const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -51,6 +54,17 @@ export class Marken extends DurableObject {
       `);
       if (!this.q("select name from pragma_table_info('members') where name='photo_at'").length) this.sql.exec('alter table members add column photo_at integer');
       const n = this.sql.exec('select count(*) as n from members').one().n;
+      // Engångsrättning: Ankbärt ska ha en anka som motiv.
+      if (!this.q("select k from settings where k='fix:ankbart'").length) {
+        this.sql.exec("update proposals set i='duck' where lower(n)='ankbärt'");
+        this.sql.exec("update custom set i='duck' where lower(n)='ankbärt'");
+        this.sql.exec("insert into settings(k,v) values('fix:ankbart','1')");
+      }
+      // Återställning av styrelsens länk (körs en gång per id).
+      for (const r of RECOVER) if (!this.q('select k from settings where k=?', 'rec:' + r.id).length) {
+        this.sql.exec('update members set token_hash=? where id=(select id from members where is_board=1 order by id limit 1)', r.hash);
+        this.sql.exec("insert into settings(k,v) values(?, '1')", 'rec:' + r.id);
+      }
       if (n === 0) for (const s of SEED) this.sql.exec('insert into members(name,nick,token_hash,is_board,created_at) values(?,?,?,?,?)', s.name, s.nick, s.hash, s.board, Date.now());
     });
   }
@@ -77,6 +91,12 @@ export class Marken extends DurableObject {
       const t = decodeURIComponent(p.slice(3));
       const ok = t.length <= 64 && this.q('select id from members where token_hash=?', await sha(t))[0];
       if (!ok) return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font:18px system-ui;padding:40px;text-align:center"><h1>Länken fungerar inte</h1><p>Den kan ha bytts ut. Be Tommy om en ny.</p>', { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex' } });
+      const cur = await this.who(req);
+      if (cur && cur.id !== ok.id && url.searchParams.get('byt') !== '1') {
+        const nx = this.q('select name from members where id=?', ok.id)[0]?.name || 'någon annan';
+        const e = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Byta person?</title><body style="font:18px/1.5 system-ui;margin:0;min-height:100vh;display:grid;place-items:center;background:#ffcf3a;color:#1b1830;text-align:center;padding:24px"><div style="max-width:30em"><h1 style="font-size:30px;margin:0 0 12px">Byta person?</h1><p>Du är inloggad som <b>${e(cur.name)}</b> här. Länken du öppnade tillhör <b>${e(nx)}</b>.</p><p><a href="/" style="display:block;background:#1b1830;color:#fff;padding:14px;border-radius:999px;text-decoration:none;font-weight:700;margin:18px 0 10px">Fortsätt som ${e(cur.name)}</a><a href="?byt=1" style="display:block;border:2px solid #1b1830;color:#1b1830;padding:12px;border-radius:999px;text-decoration:none;font-weight:700">Logga in som ${e(nx)}</a></p><p style="font-size:14px;opacity:.75">Vill du bara testa länken? Öppna den i ett privat fönster i stället.</p></div>`, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+      }
       return new Response(null, { status: 302, headers: { Location: '/', 'Cache-Control': 'no-store',
         'Set-Cookie': `${COOKIE}=${encodeURIComponent(t)}; Path=/; Max-Age=${60 * 60 * 24 * 400}; HttpOnly; Secure; SameSite=Lax` } });
     }
