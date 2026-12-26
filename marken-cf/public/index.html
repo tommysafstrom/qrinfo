@@ -16,6 +16,11 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.bd.glow{overflow:visible;filter:drop-shadow(0 0 6px rgba(251,191,36,.7))}
+.shine{animation:shine 3.4s ease-in-out infinite}
+@keyframes shine{0%{transform:translateX(-90px) rotate(20deg)}55%,100%{transform:translateX(120px) rotate(20deg)}}
+.spark{animation:tw 1.8s ease-in-out infinite;opacity:0}.spark.s2{animation-delay:.6s}.spark.s3{animation-delay:1.2s}
+@keyframes tw{0%,100%{opacity:0}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>

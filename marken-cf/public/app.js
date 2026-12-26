@@ -24,6 +24,7 @@ const P={
  plum:['#9d174d','#fce7f3','#fdf2f8','#be185d','#f59e0b','#831843'],
  ice:['#0e7490','#ffffff','#ecfeff','#0891b2','#e0f2fe','#164e63'],
  volt:['#0f172a','#fde047','#1e293b','#facc15','#ffffff','#334155'],
+ royal:['#6d28d9','#fde68a','#f5f3ff','#7c3aed','#fbbf24','#4c1d95'],
  tang:['#f97316','#ffffff','#fff7ed','#f59e0b','#fde047','#c2410c']
 };
 // id | namn | band | kategori | form (r rund, s sköld, p pin, f flagga, o rosett) | motiv | palett | vad som hänt
@@ -129,6 +130,7 @@ glomde|Glömde det viktigaste|MJÖLK?|Klant|f|cart|amber|Handlade för massor oc
 lilltan|Lilltån|AJ TÅN|Klant|r|bandage|pink|Slog i lilltån i en dörrkarm eller ett bordsben.
 mamma|Fröken-mamma|MAMMA?|Klant|s|speech|plum|Kallade någon för mamma eller pappa av misstag.
 svansen|Pappersvansen|SVANSEN|Klant|o|toilet|sky|Kom ut från toaletten med papper fast under skon.
+glomtflest|Glömt flest|GLÖMT FLEST|Klant|p|suitcase|royal|Glömde flest saker vid utcheckningen. Laddaren, tandborsten och minst en strumpa bor nu kvar i stugan.
 imma|Immaren|IMMA|Klant|f|glasses|ice|Fick helt immiga glasögon när du kom in från kylan.
 bilkor|Bilkören|BILKÖR|Familj|r|car|cobalt|Sjöng högt i bilen tillsammans med hela familjen.
 framme|Är vi framme snart?|SNART?|Familj|s|car|amber|Fick frågan "är vi framme snart" fem gånger på samma resa.
@@ -190,7 +192,8 @@ pusselbit|Sista pusselbiten|PUSSEL|Spel & tävling|r|puzzle|blue|Lade den sista 
 spelkvall|Spelkvällsvärden|SPELKVÄLL|Spel & tävling|b|dice|lime|Ordnade en spelkväll för gänget.
 `;
 const SHC={r:'round',s:'shield',p:'pin',f:'flag',o:'rosette',b:'blob'};
-const BASE=RAW.trim().split('\n').map(l=>{const [id,n,s,k,sh,i,p,d]=l.split('|');return {id,n,s,k,sh:SHC[sh],i,c:P[p]||P.blue,d}});
+const GLOW=new Set(['glomtflest']);
+const BASE=RAW.trim().split('\n').map(l=>{const [id,n,s,k,sh,i,p,d]=l.split('|');return {id,n,s,k,sh:SHC[sh],i,c:P[p]||P.blue,d,glow:GLOW.has(id)}});
 const CATS=[...new Set(BASE.map(b=>b.k))];
 const SEATS=[
  ['Ordförande','ORDF','crown','gold','Klubbar igenom alla beslut. Enhälligt.'],
@@ -328,6 +331,7 @@ const IC={
  dice:(a,b)=>`<g transform="rotate(-12 42 44)"><rect x="20" y="22" width="42" height="42" rx="9" fill="#fff" stroke="${a}" stroke-width="3.5"/><circle cx="31" cy="33" r="4" fill="${a}"/><circle cx="51" cy="33" r="4" fill="${a}"/><circle cx="41" cy="43" r="4" fill="${a}"/><circle cx="31" cy="53" r="4" fill="${a}"/><circle cx="51" cy="53" r="4" fill="${a}"/></g><g transform="rotate(16 70 60)"><rect x="57" y="47" width="26" height="26" rx="6" fill="${b}"/><circle cx="64" cy="54" r="2.8" fill="#fff"/><circle cx="76" cy="66" r="2.8" fill="#fff"/></g>`,
  meeple:(a,b)=>`<path d="M50 16a10 10 0 0 1 10 10c0 3-1 6-3 8l19 6c4 1 6 4 6 7s-3 6-7 6h-7l8 19H58l-8-11-8 11H24l8-19h-7c-4 0-7-3-7-6s2-6 6-7l19-6c-2-2-3-5-3-8a10 10 0 0 1 10-10z" fill="${a}"/><circle cx="46" cy="25" r="2" fill="${b}"/><circle cx="54" cy="25" r="2" fill="${b}"/>`,
  cards:(a,b)=>`<g transform="rotate(-14 40 48)"><rect x="22" y="22" width="32" height="46" rx="5" fill="#fff" stroke="${a}" stroke-width="3"/><path d="M38 50l-7-7a4 4 0 0 1 7-4 4 4 0 0 1 7 4z" fill="${b}"/></g><g transform="rotate(12 60 46)"><rect x="44" y="20" width="32" height="46" rx="5" fill="#fff" stroke="${a}" stroke-width="3"/><path d="M60 33l7 10-7 10-7-10z" fill="${a}"/><text x="48" y="31" font-size="9" font-weight="700" font-family="Fredoka,sans-serif" fill="${a}">A</text></g>`,
+ suitcase:(a,b)=>`<path d="M40 30v-6a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v6" stroke="${b}" stroke-width="4" fill="none"/><rect x="22" y="30" width="56" height="38" rx="7" fill="${a}"/><path d="M22 44h56" stroke="${b}" stroke-width="3"/><rect x="44" y="40" width="12" height="8" rx="2" fill="${b}"/><path d="M76 46h8v13l5 4a3.5 3.5 0 0 1-4.5 5L76 62z" fill="#f472b6" stroke="#be185d" stroke-width="1.5"/><path d="M76 50h8" stroke="#fff" stroke-width="2"/><g transform="rotate(-24 30 30)"><rect x="28" y="12" width="4.5" height="22" rx="2.2" fill="#38bdf8"/><rect x="27" y="10" width="6.5" height="6" rx="1.5" fill="#fff" stroke="#38bdf8" stroke-width="1.5"/></g><path d="M28 68v5M72 68v5" stroke="${b}" stroke-width="4" stroke-linecap="round"/><text x="16" y="28" font-size="17" font-weight="700" font-family="Fredoka,sans-serif" fill="${b}">?</text><text x="76" y="24" font-size="13" font-weight="700" font-family="Fredoka,sans-serif" fill="${b}">?</text><text x="82" y="44" font-size="10" font-weight="700" font-family="Fredoka,sans-serif" fill="${b}">?</text>`,
  banner:(a,b)=>`<path d="M32 16v60" stroke="${b}" stroke-width="4.5" stroke-linecap="round"/><path d="M34 19h38l-8 12 8 12H34z" fill="${a}"/><circle cx="32" cy="15" r="3.5" fill="${b}"/>`
 };
 let U=0;
@@ -335,7 +339,7 @@ const sc=k=>`translate(50 50) scale(${k}) translate(-50 -50)`;
 function badge(b){
   const i=++U,sh=SH[b.sh]?b.sh:'round',d=SH[sh],c=b.c||P.blue,pin=sh==='pin',s=String(b.s||'');
   const fit=s.length>6?` textLength="${Math.min(74,s.length*9)}" lengthAdjust="spacingAndGlyphs"`:'';
-  return `<svg class="bd" viewBox="0 0 100 100" role="img" aria-label="${esc(b.n)}">`
+  return `<svg class="bd${b.glow?' glow':''}" viewBox="0 0 100 100" role="img" aria-label="${esc(b.n)}">`
   +(pin?`<defs><linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".45" stop-color="#c9971c"/><stop offset=".7" stop-color="#ffe58a"/><stop offset="1" stop-color="#a8780f"/></linearGradient></defs>`:'')
   +`<path d="${d}" fill="${pin?`url(#g${i})`:c[0]}"/>`
   +(pin?`<path d="${d}" transform="${sc(.87)}" fill="${c[0]}"/>`:`<path d="${d}" transform="${sc(.89)}" fill="none" stroke="${c[1]}" stroke-width="2" stroke-dasharray="3.5 2.6"/>`)
@@ -344,13 +348,15 @@ function badge(b){
   +`<path d="M4 66h92l-7 8 7 8H4l7-8z" fill="#000" opacity=".18" transform="translate(0 1.5)"/><path d="M4 66h92l-7 8 7 8H4l7-8z" fill="${c[5]}"/>`
   +`<text x="50" y="77.6" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="Fredoka,sans-serif" letter-spacing=".6"${fit}>${esc(s)}</text>`
   +(pin?`<path d="M20 30L50 13l10 6-34 20z" fill="#fff" opacity=".28"/>`:'')
+  +(b.glow?`<clipPath id="k${i}"><path d="${d}"/></clipPath><g clip-path="url(#k${i})"><rect class="shine" x="-10" y="-20" width="22" height="140" fill="#fff" opacity=".55" transform="rotate(20 50 50)"/></g>`
+    +`<g fill="#fff"><path class="spark" d="M86 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path class="spark s2" d="M12 58l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/><path class="spark s3" d="M78 84l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z"/></g>`:'')
   +`</svg>`;
 }
 
 // ---------- Tillstånd ----------
 const $=id=>document.getElementById(id);
 let B=BASE.slice(),S=null,uid=null,isBoard=false,busy=false;
-let filt='Alla',open=null,pid=null,prevHash='#topp';
+let grats=null,filt='Alla',open=null,pid=null,prevHash='#topp';
 const API='api/';
 const byId=id=>B.find(b=>b.id===id);
 const str=(v,n)=>String(v??'').slice(0,n);
@@ -387,7 +393,7 @@ async function call(path,body){
 }
 async function load(){
   if(busy)return;busy=true;
-  try{S=await call('state');uid=S.me.id;isBoard=!!S.me.board;gate(false);note('');render()}
+  try{S=await call('state');uid=S.me.id;isBoard=!!S.me.board;gate(false);note('');render();showNewAwards()}
   catch(e){if(e.message!=='login')note('Kunde inte nå servern just nu. Försöker igen …')}
   busy=false;
 }
@@ -500,12 +506,13 @@ function renderDlg(){
   if(a){by.hidden=false;by.textContent=`Tilldelad av styrelsen ${day(a.dat||a.at)} efter nominering av ${who(a.u)}.${a.why?` "${a.why}"`:''}`}
   else if(mine){by.hidden=false;by.textContent='Tagen '+day(mine)+'.'}
   else if(b.custom){by.hidden=false;by.textContent=`Ny pinne, föreslagen av ${who(b.by)} och antagen av styrelsen.`}
+  if(grats&&grats.id===b.id){by.hidden=false;by.textContent=grats.t}
   $('dTake').hidden=g;
   $('dUndo').hidden=!(mine&&!a);
   $('dBadge').classList.toggle('locked',!g);
 }
 function openDlg(id){open=id;$('dBadge').innerHTML=badge(byId(id));renderDlg();$('ov').hidden=false;$('dX').focus()}
-function closeDlg(){open=null;$('ov').hidden=true}
+function closeDlg(){open=null;grats=null;$('ov').hidden=true}
 
 function renderGang(){
   if(!S)return;
@@ -577,6 +584,22 @@ function renderCase(){
   $('cFacts').innerHTML=facts;
   $('cHint').innerHTML=hint;$('cHint').hidden=!hint;
   $('cActs').innerHTML=isBoard&&pend?`<button class="take" data-dec="${x.key}" data-ok="1">Bevilja</button><button class="alt" data-dec="${x.key}" data-ok="0">Avslå</button>`:'';
+}
+
+// ---------- Nya pinnar till dig ----------
+let seenDone=false;
+function showNewAwards(){
+  if(seenDone||!S||open)return;seenDone=true;
+  let seen=null;try{seen=JSON.parse(localStorage.getItem('pinne-sedda')||'null')}catch(e){}
+  const mine=S.nominations.filter(x=>x.status==='ok'&&x.to===uid&&byId(x.badge));
+  const fresh=mine.filter(x=>(seen?!seen.includes(x.id):Date.now()-(x.dat||x.at)<14*864e5));
+  try{localStorage.setItem('pinne-sedda',JSON.stringify(mine.map(x=>x.id)))}catch(e){}
+  if(!fresh.length)return;
+  const x=fresh.sort((a,b)=>(b.dat||0)-(a.dat||0))[0],b=byId(x.badge);
+  openDlg(b.id);
+  grats={id:b.id,t:'Grattis! Styrelsen har gett dig en ny pinne'+(x.why?': "'+x.why+'"':'.')+(fresh.length>1?' Du har fått '+fresh.length+' nya pinnar. Kolla ditt pinnband!':'')};renderDlg();
+  const s=$('dBadge').firstChild;s.classList.remove('pop');void s.getBoundingClientRect();s.classList.add('pop');
+  setTimeout(()=>confetti(b.c),250);
 }
 
 // ---------- Nätverksgraf ----------

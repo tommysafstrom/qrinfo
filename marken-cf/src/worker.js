@@ -56,6 +56,16 @@ export class Marken extends DurableObject {
       `);
       if (!this.q("select name from pragma_table_info('members') where name='photo_at'").length) this.sql.exec('alter table members add column photo_at integer');
       const n = this.sql.exec('select count(*) as n from members').one().n;
+      // Engångsutdelning: Glömt flest till an1 (görs när an1 finns som medlem).
+      if (!this.q("select k from settings where k='award:glomtflest:an1'").length) {
+        const t = this.q("select id from members where lower(trim(name))='an1' order by id limit 1")[0];
+        const bd = this.q('select id from members where is_board=1 order by id limit 1')[0];
+        if (t && bd) {
+          const ts = Date.now();
+          this.sql.exec("insert into nominations(member_id,to_member,badge,why,at,status,decided_at) values(?,?,?,?,?,'ok',?)", bd.id, t.id, 'glomtflest', 'Ingen har lämnat kvar så mycket i en stuga som du. Styrelsen är imponerad.', ts, ts);
+          this.sql.exec("insert into settings(k,v) values('award:glomtflest:an1','1')");
+        }
+      }
       // Engångsrättning: Ankbärt ska ha en anka som motiv.
       if (!this.q("select k from settings where k='fix:ankbart'").length) {
         this.sql.exec("update proposals set i='duck' where lower(n)='ankbärt'");
