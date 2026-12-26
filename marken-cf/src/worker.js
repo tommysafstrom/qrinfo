@@ -57,6 +57,14 @@ export class Marken extends DurableObject {
       if (!this.q("select name from pragma_table_info('members') where name='photo_at'").length) this.sql.exec('alter table members add column photo_at integer');
       if (!this.q("select name from pragma_table_info('members') where name='hidden'").length) this.sql.exec('alter table members add column hidden integer not null default 0');
       const n = this.sql.exec('select count(*) as n from members').one().n;
+      // Ny personlig länk till an1 (en gång, när an1 finns som medlem).
+      if (!this.q("select k from settings where k='link:an1:2026-12-26'").length) {
+        const t = this.q("select id from members where lower(trim(name))='an1' order by id limit 1")[0];
+        if (t) {
+          this.sql.exec('update members set token_hash=? where id=?', 'b03395c30ea74e57aba1018e0cbd8e31bc09a8c91821653ed0e292c24c7a363a', t.id);
+          this.sql.exec("insert into settings(k,v) values('link:an1:2026-12-26','1')");
+        }
+      }
       // Testbärt: dold testperson med ny länk och Glömt flest (en gång).
       if (!this.q("select k from settings where k='testbart:2026-12-26'").length) {
         const ts = Date.now();
