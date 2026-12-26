@@ -55,7 +55,19 @@ export class Marken extends DurableObject {
         create table if not exists nominations(id integer primary key autoincrement, member_id integer, to_member integer, badge text, why text not null default '', at integer, status text not null default 'pending', decided_at integer);
       `);
       if (!this.q("select name from pragma_table_info('members') where name='photo_at'").length) this.sql.exec('alter table members add column photo_at integer');
+      if (!this.q("select name from pragma_table_info('members') where name='hidden'").length) this.sql.exec('alter table members add column hidden integer not null default 0');
       const n = this.sql.exec('select count(*) as n from members').one().n;
+      // Testbärt: dold testperson med ny länk och Glömt flest (en gång).
+      if (!this.q("select k from settings where k='testbart:2026-12-26'").length) {
+        const ts = Date.now();
+        let t = this.q("select id from members where name='Testbärt' order by id limit 1")[0];
+        if (t) this.sql.exec('update members set token_hash=?, hidden=1 where id=?', 'faaa911c30ccb4435e6d4666bbcb998118f84f09a128cfcc0a3ca7ff5ab79303', t.id);
+        else { this.sql.exec("insert into members(name,nick,token_hash,created_at,hidden) values('Testbärt','Testvargen',?,?,1)", 'faaa911c30ccb4435e6d4666bbcb998118f84f09a128cfcc0a3ca7ff5ab79303', ts); t = { id: this.sql.exec('select last_insert_rowid() as id').one().id }; }
+        const bd = this.q('select id from members where is_board=1 order by id limit 1')[0];
+        if (bd && !this.q("select id from nominations where to_member=? and badge='glomtflest' and status='ok'", t.id).length)
+          this.sql.exec("insert into nominations(member_id,to_member,badge,why,at,status,decided_at) values(?,?,?,?,?,'ok',?)", bd.id, t.id, 'glomtflest', 'Testutdelning från styrelsen.', ts, ts);
+        this.sql.exec("insert into settings(k,v) values('testbart:2026-12-26','1')");
+      }
       // Engångsutdelning: Glömt flest till an1 (görs när an1 finns som medlem).
       if (!this.q("select k from settings where k='award:glomtflest:an1'").length) {
         const t = this.q("select id from members where lower(trim(name))='an1' order by id limit 1")[0];
@@ -125,13 +137,17 @@ export class Marken extends DurableObject {
 
     if (req.method === 'GET' && path === 'state') {
       this.sql.exec('update members set last_seen=? where id=?', now, me.id);
+      // Dolda medlemmar syns bara för styrelsen och för sig själva.
+      const hid = new Set(board ? [] : this.q('select id from members where hidden=1').map(r => r.id));
+      hid.delete(me.id);
+      const vis = id => !hid.has(id);
       return json({
         me: { id: me.id, name: me.name, nick: me.nick, board },
-        members: this.q('select id,name,nick,is_board as board,photo_at as photo from members order by id').map(m => ({ ...m, board: !!m.board })),
-        earned: this.q('select member_id as m,badge as b,at from earned'),
+        members: this.q('select id,name,nick,is_board as board,photo_at as photo,hidden from members order by id').filter(m => vis(m.id)).map(m => ({ ...m, board: !!m.board, hidden: board ? !!m.hidden : undefined })),
+        earned: this.q('select member_id as m,badge as b,at from earned').filter(e => vis(e.m)),
         custom: this.q('select id,n,s,k,sh,i,p,d,by_member as by,at from custom order by id'),
-        proposals: this.q('select id,member_id as u,n,s,k,sh,i,p,d,status,at,decided_at as dat from proposals order by id desc limit 300'),
-        nominations: this.q('select id,member_id as u,to_member as "to",badge,why,status,at,decided_at as dat from nominations order by id desc limit 1000'),
+        proposals: this.q('select id,member_id as u,n,s,k,sh,i,p,d,status,at,decided_at as dat from proposals order by id desc limit 300').filter(p => vis(p.u)),
+        nominations: this.q('select id,member_id as u,to_member as "to",badge,why,status,at,decided_at as dat from nominations order by id desc limit 1000').filter(n => vis(n.u) && vis(n.to)),
         auto: this.auto(),
         muta: MUTA_NR,
       });
@@ -182,7 +198,8 @@ export class Marken extends DurableObject {
     }
     if (path === 'nominate') {
       const to = parseInt(body.to, 10);
-      if (!okId(body.badge) || !Number.isInteger(to) || !this.q('select id from members where id=?', to)[0]) return json({ error: 'fält' }, 400);
+      const tgt = this.q('select id,hidden from members where id=?', to)[0];
+      if (!okId(body.badge) || !Number.isInteger(to) || !tgt || (tgt.hidden && !board && to !== me.id)) return json({ error: 'fält' }, 400);
       if (this.sql.exec("select count(*) as n from nominations where member_id=? and status='pending'", me.id).one().n >= 30) return json({ error: 'för många' }, 429);
       const auto = this.auto();
       this.sql.exec('insert into nominations(member_id,to_member,badge,why,at,status,decided_at) values(?,?,?,?,?,?,?)', me.id, to, body.badge, txt(body.why, 200), now, auto ? 'ok' : 'pending', auto ? now : null);
@@ -226,10 +243,11 @@ export class Marken extends DurableObject {
       this.sql.exec('insert into members(name,nick,token_hash,created_at) values(?,?,?,?)', name, txt(body.nick, 24) || genNick(), await sha(t), now);
       return json({ id: this.sql.exec('select last_insert_rowid() as id').one().id, link: link(t) });
     }
-    let m = path.match(/^members\/(\d+)\/(link|remove|photo-remove)$/);
+    let m = path.match(/^members\/(\d+)\/(link|remove|photo-remove|hide)$/);
     if (m) {
       const id = parseInt(m[1], 10);
       if (!this.q('select id from members where id=?', id)[0]) return json({ error: 'saknas' }, 404);
+      if (m[2] === 'hide') { this.sql.exec('update members set hidden=? where id=?', body.hidden ? 1 : 0, id); return json({ ok: true }); }
       if (m[2] === 'photo-remove') { this.sql.exec('delete from photos where member_id=?', id); this.sql.exec('update members set photo_at=null where id=?', id); return json({ ok: true }); }
       if (m[2] === 'link') { const t = newToken(); this.sql.exec('update members set token_hash=? where id=?', await sha(t), id); return json({ link: link(t) }); }
       if (id === me.id) return json({ error: 'själv' }, 400);

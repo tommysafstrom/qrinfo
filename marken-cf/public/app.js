@@ -489,7 +489,7 @@ function renderBoard(){
   $('pFormT').textContent=isBoard?'Ny pinne':'Ditt förslag';
   const mp=props().filter(x=>x.u===uid).sort((a,b)=>(b.at||0)-(a.at||0));
   $('myProps').innerHTML=mp.length?mp.map(x=>itemHtml(x,false)).join(''):'<p>Du har inte föreslagit någon pinne än.</p>';
-  if(isBoard)$('members').innerHTML=S.members.map(m=>`<div class="item">${av(m.id)}<div><b>${esc(m.name)}</b>${m.nick?` «${esc(m.nick)}»`:''}${m.board?' <span class="st y">Styrelsen</span>':''}<p>${(S.earned.filter(e=>e.m===m.id).length)} pinnar tagna</p></div><div class="acts"><button class="no" data-link="${m.id}">Ny länk</button>${m.photo?`<button class="no" data-prm="${m.id}">Ta bort bild</button>`:''}${m.id===uid?'':`<button class="no" data-rm="${m.id}">Ta bort</button>`}</div></div>`).join('');
+  if(isBoard)$('members').innerHTML=S.members.map(m=>`<div class="item">${av(m.id)}<div><b>${esc(m.name)}</b>${m.nick?` «${esc(m.nick)}»`:''}${m.board?' <span class="st y">Styrelsen</span>':''}${m.hidden?' <span class="st n">Dold</span>':''}<p>${(S.earned.filter(e=>e.m===m.id).length)} pinnar tagna</p></div><div class="acts"><button class="no" data-link="${m.id}">Ny länk</button>${m.photo?`<button class="no" data-prm="${m.id}">Ta bort bild</button>`:''}${m.board?'':`<button class="no" data-hide="${m.id}">${m.hidden?'Visa för alla':'Dölj'}</button>`}${m.id===uid?'':`<button class="no" data-rm="${m.id}">Ta bort</button>`}</div></div>`).join('');
 }
 function prevP(){
   $('pPrev').innerHTML=badge({n:$('pN').value||'Ny pinne',s:($('pS').value||'NY').toUpperCase(),sh:$('pSh').value,i:$('pI').value,c:P[$('pP').value]});
@@ -517,7 +517,7 @@ function closeDlg(){open=null;grats=null;$('ov').hidden=true}
 function renderGang(){
   if(!S)return;
   const ms=[...S.members].sort((a,b)=>a.name.localeCompare(b.name,'sv'));
-  $('people').innerHTML=ms.map(m=>{const n=badgesOf(m.id).length;return `<button class="pcard" data-person="${m.id}">${av(m.id,'big')}<b>${esc(m.name)}${m.id===uid?' (du)':''}</b>${m.nick?`<i>«${esc(m.nick)}»</i>`:''}<small>${n} ${n===1?'pinne':'pinnar'} · ${esc(titleOf(m.id,n))}</small></button>`}).join('');
+  $('people').innerHTML=ms.map(m=>{const n=badgesOf(m.id).length;return `<button class="pcard" data-person="${m.id}">${av(m.id,'big')}<b>${esc(m.name)}${m.id===uid?' (du)':''}${m.hidden?' · dold':''}</b>${m.nick?`<i>«${esc(m.nick)}»</i>`:''}<small>${n} ${n===1?'pinne':'pinnar'} · ${esc(titleOf(m.id,n))}</small></button>`}).join('');
 }
 function renderPerson(){
   if(!S||pid==null)return;
@@ -686,6 +686,7 @@ document.addEventListener('click',async e=>{
     if(m.id===uid&&!confirm2('Din nuvarande länk slutar fungera på andra enheter. Fortsätt?',ln))return;
     if(m.id!==uid&&!confirm2('Den gamla länken till '+m.name+' slutar fungera. Fortsätt?',ln))return;
     const r=await act('members/'+m.id+'/link',{});if(r)showLink(m.name,r.link);return}
+  const hd=e.target.closest('[data-hide]');if(hd){const m=mem(+hd.dataset.hide);if(!m)return;await act('members/'+m.id+'/hide',{hidden:!m.hidden},m.hidden?m.name+' syns nu för alla.':m.name+' är nu dold för alla utom dig.');return}
   const prm=e.target.closest('[data-prm]');if(prm){const m=mem(+prm.dataset.prm);if(!m||!confirm2('Ta bort bilden för '+m.name+'?',prm))return;await act('members/'+m.id+'/photo-remove',{},'Bilden är borttagen.');return}
   const rm=e.target.closest('[data-rm]');if(rm){const m=mem(+rm.dataset.rm);if(!m||!confirm2('Ta bort '+m.name+' och alla hens pinnar?',rm))return;await act('members/'+m.id+'/remove',{},m.name+' är borttagen.');return}
   const ic=e.target.closest('[data-ic]');if(ic){$('pI').value=ic.dataset.ic;prevP();return}
